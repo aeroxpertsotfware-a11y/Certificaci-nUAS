@@ -1,0 +1,125 @@
+<button
+  type="button"
+  class="group fixed bottom-6 right-6 z-50 flex h-20 w-20 items-center justify-center rounded-full bg-transparent transition-all duration-200 hover:scale-105"
+  (click)="open()"
+  *ngIf="!isOpen"
+  aria-label="Abrir AeroBot"
+>
+  <span class="aerobot-wave absolute h-[58px] w-[58px] rounded-full bg-blue-700/28"></span>
+  <span class="aerobot-wave aerobot-wave-delay-1 absolute h-[70px] w-[70px] rounded-full bg-blue-800/20"></span>
+  <span class="aerobot-wave aerobot-wave-delay-2 absolute h-[82px] w-[82px] rounded-full bg-slate-900/12"></span>
+  <span class="relative z-10 inline-flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-white/95 p-0.5 shadow-lg ring-1 ring-white/70">
+    <img src="/aerobot-avatar.png" alt="AeroBot" class="h-full w-full rounded-full object-cover object-center [image-rendering:auto]" />
+  </span>
+  <span class="pointer-events-none absolute right-20 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-md transition-all duration-200 group-hover:opacity-100">
+    Toca para hablar con AeroBot
+  </span>
+</button>
+
+<section
+  *ngIf="isOpen"
+  class="fixed bottom-4 right-4 z-50 flex w-[92vw] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl transition-all duration-200 sm:bottom-24 sm:right-6 sm:w-[360px] sm:max-w-[calc(100vw-2rem)]"
+  [ngClass]="isMinimized ? 'h-auto' : 'h-[min(520px,calc(100dvh-1rem))] sm:h-[min(520px,calc(100dvh-8rem))]'"
+>
+  <header class="flex items-start justify-between bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 text-white">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white/95 p-0.5 ring-1 ring-white/70">
+        <img src="/aerobot-avatar.png" alt="AeroBot" class="h-full w-full rounded-full object-cover object-center [image-rendering:auto]" />
+      </span>
+      <div>
+        <h3 class="text-base font-semibold">AeroBot</h3>
+        <p class="text-xs text-blue-100">Asistente del proceso de certificación</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-sm hover:bg-white/20"
+        (click)="minimize()"
+        aria-label="Minimizar AeroBot"
+      >
+        <i class="fas" [ngClass]="isMinimized ? 'fa-expand' : 'fa-minus'"></i>
+      </button>
+      <button
+        type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-sm hover:bg-white/20"
+        (click)="close()"
+        aria-label="Cerrar AeroBot"
+      >
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+  </header>
+
+  <ng-container *ngIf="!isMinimized">
+    <div #messagesContainer class="min-h-0 flex-1 overflow-y-auto bg-gray-50 px-4 py-4">
+      <div class="space-y-4">
+      <div *ngFor="let message of messages" class="flex" [ngClass]="message.role === 'user' ? 'justify-end' : 'justify-start'">
+        <div
+          class="max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm"
+          [ngClass]="
+            message.role === 'user'
+              ? 'bg-blue-600 text-white rounded-br-md'
+              : 'border border-gray-200 bg-white text-gray-800 rounded-bl-md'
+          "
+        >
+          <p>{{ message.text }}</p>
+          <p class="mt-1 text-[11px]" [ngClass]="message.role === 'user' ? 'text-blue-100' : 'text-gray-400'">
+            {{ message.timestamp | date:'shortTime' }}
+          </p>
+        </div>
+      </div>
+      </div>
+
+      <div class="mt-4 flex items-center gap-2 text-xs text-gray-400" *ngIf="isTyping">
+        <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-blue-500"></span>
+        <span>AeroBot esta escribiendo...</span>
+      </div>
+    </div>
+
+    <div class="shrink-0 border-t border-gray-100 bg-white px-4 py-3">
+      <div class="mb-3 flex flex-wrap gap-2" *ngIf="messages.length <= 1">
+        <button
+          type="button"
+          class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 transition-all duration-200 hover:bg-blue-100"
+          (click)="applyQuickPrompt('Que documentos tengo pendientes')"
+        >
+          Documentos pendientes
+        </button>
+        <button
+          type="button"
+          class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 transition-all duration-200 hover:bg-blue-100"
+          (click)="applyQuickPrompt('Cual es mi siguiente paso')"
+        >
+          Siguiente paso
+        </button>
+        <button
+          type="button"
+          class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 transition-all duration-200 hover:bg-blue-100"
+          (click)="applyQuickPrompt('Tengo observaciones activas')"
+        >
+          Observaciones
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          [value]="inputText"
+          (input)="inputText = $any($event.target).value"
+          (keydown)="handleKeydown($event)"
+          placeholder="Escribe tu mensaje..."
+          class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+        <button
+          type="button"
+          class="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          (click)="sendMessage()"
+          [disabled]="isTyping || !inputText.trim()"
+        >
+          Enviar
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</section>

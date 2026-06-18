@@ -1,0 +1,245 @@
+<section class="rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl backdrop-blur">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div>
+      <h3 class="text-lg font-semibold text-slate-900">Repositorio de documentos del expediente</h3>
+      <p class="mt-1 text-sm text-slate-500">Documentos generados y cargados por el colaborador.</p>
+    </div>
+
+    <button
+      type="button"
+      (click)="openUploadModal()"
+      class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-blue-700"
+    >
+      Subir documento
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-5 text-sm text-slate-600">
+    Cargando repositorio documental...
+  </div>
+
+  <div *ngIf="error" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading" class="mt-5 overflow-x-auto">
+    <table class="min-w-full table-auto text-left text-sm">
+      <thead class="text-xs uppercase tracking-wide text-slate-500">
+        <tr class="border-b border-slate-200">
+          <th class="px-3 py-3">Documento</th>
+          <th class="px-3 py-3">Estado</th>
+          <th class="px-3 py-3">Fecha</th>
+          <th class="px-3 py-3">Autor</th>
+          <th class="px-3 py-3">Observacion</th>
+          <th class="px-3 py-3">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let documento of documentos" class="border-b border-slate-100">
+          <td class="px-3 py-3">
+            <div class="flex flex-col gap-2">
+              <span class="font-medium text-slate-900">{{ documento.nombreOriginal }}</span>
+              <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold" [ngClass]="tipoClasses(documento.tipo)">
+                {{ documento.tipo }}
+              </span>
+            </div>
+          </td>
+          <td class="px-3 py-3">
+            <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [ngClass]="estadoClasses(documento.estado)">
+              {{ documento.estado }}
+            </span>
+          </td>
+          <td class="px-3 py-3 text-slate-600">{{ documento.creadoEn | date:'short' }}</td>
+          <td class="px-3 py-3 text-slate-600">{{ documento.creadoPorNombre || 'Sin autor' }}</td>
+          <td class="px-3 py-3 text-slate-600">
+            {{ documento.observacion || 'Sin observacion' }}
+          </td>
+          <td class="px-3 py-3">
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                (click)="openDownload(documento, true)"
+                class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-all duration-200 hover:bg-slate-50"
+              >
+                Ver
+              </button>
+              <button
+                type="button"
+                (click)="openDownload(documento)"
+                class="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 transition-all duration-200 hover:bg-blue-50"
+              >
+                Descargar
+              </button>
+              <button
+                type="button"
+                (click)="openEditModal(documento)"
+                class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-200 hover:bg-blue-700"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                (click)="openDeleteModal(documento)"
+                [disabled]="deletingDocumentId === documento._id"
+                class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition-all duration-200 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {{ deletingDocumentId === documento._id ? 'Eliminando...' : 'Eliminar' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="documentos.length === 0">
+          <td colspan="6" class="px-3 py-10 text-center text-sm text-slate-500">
+            Aun no hay documentos registrados en el expediente.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section *ngIf="uploadModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div class="w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-xl font-semibold text-slate-900">Subir documento</h3>
+        <p class="mt-1 text-sm text-slate-500">Carga un archivo adicional al expediente.</p>
+      </div>
+      <button type="button" (click)="closeUploadModal()" class="rounded-full bg-slate-100 p-3 text-slate-600 transition-all duration-200 hover:bg-slate-200">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Tipo de documento</span>
+        <select [(ngModel)]="selectedTipo" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          <option value="">Selecciona un tipo</option>
+          <option *ngFor="let option of tipoOptions" [value]="option.value">{{ option.label }}</option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Archivo</span>
+        <input type="file" (change)="onFileChange($event)" class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-700" />
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Revision</span>
+        <select [(ngModel)]="selectedUploadEstado" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          <option value="APROBADO">Aprobado</option>
+          <option value="RECHAZADO">No aprobado</option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">
+          Observacion{{ uploadRequiresObservation ? ' *' : '' }}
+        </span>
+        <textarea
+          [(ngModel)]="selectedObservacion"
+          [disabled]="!uploadRequiresObservation"
+          rows="4"
+          class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+        ></textarea>
+      </label>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" (click)="closeUploadModal()" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-slate-50">Cancelar</button>
+      <button type="button" (click)="submitUpload()" [disabled]="uploading || !selectedTipo || !selectedFile || (uploadRequiresObservation && !selectedObservacion.trim())" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ uploading ? 'Subiendo...' : 'Subir documento' }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<section *ngIf="editModalOpen && selectedDocumento" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div class="w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-xl font-semibold text-slate-900">Editar documento</h3>
+        <p class="mt-1 text-sm text-slate-500">{{ selectedDocumento.nombreOriginal }}</p>
+      </div>
+      <button type="button" (click)="closeEditModal()" class="rounded-full bg-slate-100 p-3 text-slate-600 transition-all duration-200 hover:bg-slate-200">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Estado</span>
+        <select [(ngModel)]="editEstado" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          <option *ngFor="let estado of estadoOptions" [value]="estado">{{ estado }}</option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Observacion</span>
+        <textarea [(ngModel)]="editObservacion" rows="4" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+      </label>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" (click)="closeEditModal()" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-slate-50">Cancelar</button>
+      <button type="button" (click)="saveEdit()" [disabled]="saving" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ saving ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<section *ngIf="viewerModalOpen" class="fixed inset-0 z-50 bg-black/40 p-4">
+  <div class="mx-auto flex h-full max-w-5xl flex-col rounded-2xl bg-white p-4 shadow-2xl">
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-900">{{ viewerTitle }}</h3>
+        <p class="text-sm text-slate-500">Vista previa del documento.</p>
+      </div>
+      <button type="button" (click)="closeViewer()" class="rounded-full bg-slate-100 p-3 text-slate-600 transition-all duration-200 hover:bg-slate-200">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200">
+      <iframe *ngIf="viewerMimeType === 'application/pdf'" [src]="viewerUrl" class="h-full w-full"></iframe>
+      <img *ngIf="viewerMimeType.startsWith('image/')" [src]="viewerUrl" [alt]="viewerTitle" class="h-full w-full object-contain" />
+    </div>
+  </div>
+</section>
+
+<section *ngIf="deleteModalOpen && selectedDocumento" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div class="w-[520px] max-w-[92vw] rounded-2xl bg-white p-6 shadow-2xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+          Eliminar documento
+        </p>
+        <h3 class="text-xl font-semibold text-slate-900">Confirmar eliminacion</h3>
+        <p class="mt-2 text-sm text-slate-500">
+          Este documento se eliminara del repositorio y tambien de Cloudflare R2.
+        </p>
+      </div>
+      <button type="button" (click)="closeDeleteModal()" class="rounded-full bg-slate-100 p-3 text-slate-600 transition-all duration-200 hover:bg-slate-200">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="mt-5 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
+      <p class="text-sm font-semibold text-slate-900">{{ selectedDocumento.nombreOriginal }}</p>
+      <p class="mt-2 text-sm text-slate-600">
+        Esta accion no se puede deshacer.
+      </p>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" (click)="closeDeleteModal()" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-slate-50">
+        Cancelar
+      </button>
+      <button type="button" (click)="deleteDocumento()" [disabled]="deletingDocumentId === selectedDocumento._id" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ deletingDocumentId === selectedDocumento._id ? 'Eliminando...' : 'Eliminar documento' }}
+      </button>
+    </div>
+  </div>
+</section>

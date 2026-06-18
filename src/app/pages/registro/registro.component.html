@@ -1,0 +1,89 @@
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-600 from-0% to-blue-50 to-45% px-4 py-6 font-sans md:px-8 md:py-8">
+  <div class="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-[0_22px_60px_rgba(18,28,45,0.18)] lg:grid-cols-[1fr_1.05fr]">
+    <section class="px-6 py-10 md:px-10 md:py-12">
+      <h2 class="text-3xl font-semibold tracking-tight text-gray-900">Crear cuenta</h2>
+      <p class="mt-2 text-sm text-gray-500">Regístrate para acceder al panel y gestionar tu proceso.</p>
+
+      <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-gray-600">Nombre</span>
+          <input
+            class="w-full rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-normal text-gray-800 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            type="text"
+            placeholder="Ingresa tu nombre"
+            formControlName="nombre"
+          />
+          <span class="text-xs text-red-700" *ngIf="form.controls.nombre.touched && form.controls.nombre.invalid">
+            Nombre requerido (mínimo 3 caracteres).
+          </span>
+        </label>
+
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-gray-600">Email</span>
+          <input
+            class="w-full rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-normal text-gray-800 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            type="email"
+            placeholder="Ingresa tu email"
+            formControlName="email"
+          />
+          <span class="text-xs text-red-700" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+            Ingresa un email válido.
+          </span>
+        </label>
+
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-gray-600">Password</span>
+          <input
+            class="w-full rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-normal text-gray-800 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            type="password"
+            placeholder="Mínimo 8 caracteres"
+            formControlName="password"
+          />
+          <span class="text-xs text-red-700" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+            Password mínimo 8 caracteres.
+          </span>
+        </label>
+
+        <label class="block space-y-2">
+          <span class="text-sm font-medium text-gray-600">Confirmar Password</span>
+          <input
+            class="w-full rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-normal text-gray-800 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            type="password"
+            placeholder="Repite la password"
+            formControlName="confirmPassword"
+          />
+          <span class="text-xs text-red-700" *ngIf="form.touched && form.errors?.['passwordMismatch']">
+            Las contraseñas no coinciden.
+          </span>
+        </label>
+
+        <p class="text-xs text-red-700" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+        <button
+          class="w-full rounded-xl bg-gradient-to-b from-blue-600 to-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(59,87,227,0.28)] transition-all duration-200 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+          type="submit"
+          [disabled]="loading"
+        >
+          {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
+        </button>
+
+        <p class="pt-1 text-center text-sm text-gray-500">
+          Ya tienes cuenta? <a class="font-semibold text-blue-600 hover:underline" routerLink="/">Inicia sesión</a>
+        </p>
+      </form>
+    </section>
+
+    <section class="hidden border-l border-blue-50 bg-blue-50/60 px-8 py-10 lg:flex lg:flex-col lg:justify-center">
+      <div class="mb-5 flex justify-center">
+        <img class="h-auto w-full max-w-xs object-contain drop-shadow-[0_14px_26px_rgba(15,23,42,0.18)]" src="/registro-illus.png" alt="Illustration" />
+      </div>
+      <h3 class="text-center text-2xl font-semibold tracking-tight text-gray-900">Crea tu cuenta para comenzar</h3>
+      <p class="mt-2 text-center text-sm text-gray-500">Mismo acceso seguro con JWT para gestionar el panel.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <span class="h-1.5 w-7 rounded-full bg-blue-600"></span>
+        <span class="h-1.5 w-7 rounded-full bg-blue-200"></span>
+        <span class="h-1.5 w-7 rounded-full bg-blue-200"></span>
+      </div>
+    </section>
+  </div>
+</div>

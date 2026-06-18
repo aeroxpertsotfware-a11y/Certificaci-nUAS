@@ -1,0 +1,1323 @@
+<div class="relative min-h-screen bg-white" *ngIf="!loading && user; else loadingTpl">
+
+  <div class="pointer-events-none fixed right-4 top-4 z-[60] flex w-full max-w-sm flex-col gap-3">
+    <article *ngFor="let toast of toasts" class="pointer-events-auto rounded-2xl border px-4 py-3 shadow-md" [ngClass]="toastBaseClasses[toast.tone]">
+      <div class="flex items-start gap-3">
+        <i class="fas mt-0.5" [ngClass]="toast.tone === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+        <p class="text-sm font-medium">{{ toast.message }}</p>
+      </div>
+    </article>
+  </div>
+
+  <button
+    type="button"
+    class="fixed left-3 top-3 z-50 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0f2a78] text-white shadow-lg lg:hidden"
+    (click)="toggleSidebar()"
+    aria-label="Abrir menu cliente"
+  >
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div *ngIf="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" (click)="closeSidebar()"></div>
+
+  <div class="relative z-10 flex min-h-screen">
+    <aside
+      class="fixed inset-y-0 left-0 z-50 w-[288px] rounded-r-[34px] border-r border-y border-slate-200/45 bg-[rgba(232,235,240,0.75)] px-4 py-4 text-slate-900 shadow-[0_10px_24px_rgba(148,163,184,0.10)] transition-transform duration-300 lg:translate-x-0"
+      [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    >
+      <div class="flex h-full flex-col overflow-hidden px-2 py-2">
+        <div class="rounded-[24px] bg-[rgba(232,235,240,0.75)] px-4 pb-3 pt-4 text-center">
+          <div class="mx-auto flex max-w-[160px] items-center justify-center">
+            <img src="/logoAeroXpert.png" alt="AeroXpert" class="h-14 w-auto object-contain brightness-[1.35] contrast-[1.05]" />
+          </div>
+          <div class="mt-3">
+            <h2 class="text-[1.15rem] font-semibold leading-none text-slate-900">Cliente</h2>
+            <p class="mt-2 text-sm text-slate-700">{{ user.nombre }}</p>
+            <p class="mt-1 text-[10px] uppercase tracking-[0.22em] text-cyan-700">Workspace activo</p>
+          </div>
+        </div>
+
+        <div class="mt-3 px-3">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.32em] text-slate-400">Navegacion</p>
+        </div>
+
+      <nav class="client-scroll mt-3 flex h-full flex-1 flex-col overflow-y-auto px-1 pb-2">
+        <ng-container *ngFor="let item of visibleMenu; let itemIndex = index">
+          <button
+            type="button"
+            (click)="navigate(item.key)"
+            class="client-nav-item w-full text-left transition-all duration-200"
+            [ngClass]="{
+              'client-nav-item-active': activeSection === item.key,
+              'client-nav-item-pill': activeSection !== item.key && itemIndex === 1,
+              'client-nav-item-plain': activeSection !== item.key && itemIndex !== 1
+            }"
+          >
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon" [ngClass]="activeSection === item.key ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas" [ngClass]="item.icon"></i>
+              </span>
+              <span class="client-nav-label">{{ itemIndex === 0 ? 'Tablero Operativo' : item.label }}</span>
+            </span>
+          </button>
+        </ng-container>
+
+        <div class="mt-auto px-1 pt-6">
+          <div class="mx-3 mb-3 h-px bg-slate-200"></div>
+          <button
+            type="button"
+            (click)="logout()"
+            class="client-nav-item client-nav-item-plain w-full text-left transition-all duration-200"
+          >
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon client-nav-icon-idle">
+                <i class="fas fa-door-open"></i>
+              </span>
+              <span class="client-nav-label">Cerrar sesión</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+      </div>
+    </aside>
+
+    <section class="min-w-0 flex-1 lg:ml-[288px]">
+      <div class="px-3 py-3 md:px-4 md:py-4">
+      <header class="sticky top-3 z-30 mb-3 rounded-[30px] border border-slate-200 bg-white px-5 py-3 shadow-md">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Desarrollado por</p>
+            </div>
+            <img src="/logoAeroXpert.png" alt="Desarrollado por" class="h-8 w-auto object-contain md:h-9" />
+          </div>
+          <div class="flex items-center gap-3 rounded-2xl bg-[#edf3f9] px-3 py-2 text-sm">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#dbe5ef] text-xs font-bold text-slate-700">
+              {{ user.nombre.charAt(0) }}
+            </div>
+            <div class="leading-tight">
+              <p class="font-semibold text-slate-900">{{ user.nombre }}</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">{{ user.rol }}</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="space-y-2">
+        <section *ngIf="showEstado && isDashboardSection" class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+          <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.35fr_0.65fr]">
+            <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex h-full flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div class="max-w-2xl">
+                  <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                    Inicio cliente
+                  </p>
+                  <h2 class="mt-4 text-3xl font-semibold tracking-tight">Centro de control del expediente</h2>
+                  <p class="mt-3 max-w-xl text-sm text-slate-600">
+                    Gestiona tu expediente, carga documentos requeridos y revisa el avance del proceso de certificacion UAS en un solo espacio.
+                  </p>
+
+                  <div class="mt-5 rounded-[24px] border border-emerald-200 bg-emerald-50 px-4 py-4 shadow-sm" *ngIf="activationSuccess">
+                    <div class="flex items-start gap-3">
+                      <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                        <i class="fas fa-circle-check text-lg"></i>
+                      </span>
+                      <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-700">Acceso habilitado</p>
+                        <p class="mt-2 text-sm leading-6 text-slate-700">
+                          {{ activationSuccess }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid min-w-[220px] grid-cols-2 gap-3" *ngIf="showEstado && resumen">
+                  <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Progreso</p>
+                    <p class="mt-2 text-3xl font-semibold">{{ resumen.progreso || 0 }}%</p>
+                    <p class="mt-1 text-xs text-slate-500">Avance total</p>
+                  </article>
+                  <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Documents</p>
+                    <p class="mt-2 text-3xl font-semibold">{{ resumen.documentosCargados || 0 }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Cargados</p>
+                  </article>
+                </div>
+              </div>
+            </article>
+
+            <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado del panel</p>
+                  <h3 class="mt-2 text-lg font-semibold text-slate-900">{{ showEstado ? 'Resumen operativo' : 'Activacion requerida' }}</h3>
+                </div>
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700" *ngIf="showEstado && resumen?.ultimaActualizacion">
+                  {{ resumen?.ultimaActualizacion | date:'short' }}
+                </span>
+              </div>
+
+              <div class="mt-5 space-y-3" *ngIf="showEstado; else activationCardTpl">
+                <div class="rounded-2xl bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                  <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-500">Estado general del proceso</span>
+                    <strong class="text-slate-900">{{ resumen?.estadoProceso || 'Pendiente' }}</strong>
+                  </div>
+                  <div class="mt-3 h-2.5 rounded-full bg-slate-200">
+                    <div class="h-2.5 rounded-full bg-[linear-gradient(90deg,#173a93,#3b82f6)] transition-all duration-300" [style.width.%]="resumen?.progreso || 0"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Pendientes</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">{{ resumen?.documentosPendientes || 0 }}</p>
+                  </div>
+                  <div class="rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Observaciones</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">{{ resumen?.observaciones || 0 }}</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+          <section class="mt-3 rounded-[28px] border border-slate-200 bg-white p-4 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado del proceso</p>
+                <h2 class="mt-2 text-lg font-semibold text-slate-900">Resumen conectado al expediente</h2>
+              </div>
+              <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="{
+                'bg-blue-50 text-blue-700': resumen?.estadoProceso === 'En revisión',
+                'bg-green-50 text-green-700': resumen?.estadoProceso === 'Aprobado',
+                'bg-red-50 text-red-700': resumen?.estadoProceso === 'Requiere ajustes' || resumen?.estadoProceso === 'Pendiente'
+              }">
+                {{ resumen?.estadoProceso || 'Pendiente' }}
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+              <div class="h-2.5 w-full rounded-full bg-gray-200 md:max-w-3xl">
+                <div class="h-2.5 rounded-full bg-blue-600 transition-all duration-300" [style.width.%]="resumen?.progreso || 0"></div>
+              </div>
+              <span class="text-3xl font-bold text-slate-900">{{ resumen?.progreso || 0 }}%</span>
+            </div>
+          </section>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                  <i class="fas fa-file-arrow-up"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Documentos</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ resumen?.documentosCargados || 0 }}</p>
+              <p class="mt-1 text-sm text-slate-500">Cargados</p>
+            </article>
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+                  <i class="fas fa-clock"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Pendientes</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ resumen?.documentosPendientes || 0 }}</p>
+              <p class="mt-1 text-sm text-slate-500">Por completar</p>
+            </article>
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-700">
+                  <i class="fas fa-circle-exclamation"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Alertas</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ resumen?.observaciones || 0 }}</p>
+              <p class="mt-1 text-sm text-slate-500">Observaciones activas</p>
+            </article>
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+                  <i class="fas fa-calendar-days"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Actualizacion</span>
+              </div>
+              <p class="mt-4 text-2xl font-semibold text-slate-900">{{ resumen?.ultimaActualizacion | date:'shortDate' }}</p>
+              <p class="mt-1 text-sm text-slate-500">{{ resumen?.ultimaActualizacion | date:'shortTime' }}</p>
+            </article>
+          </section>
+
+          <div class="pb-2 pt-3">
+            <app-client-kpi-cards
+            *ngIf="dashboardStats"
+            [score]="dashboardStats.scoreCumplimiento"
+            [reviewDays]="dashboardStats.tiempoPromedioRevisionDias"
+            [currentLevel]="dashboardStats.nivelActualProceso"
+            ></app-client-kpi-cards>
+          </div>
+
+          <div class="mt-1">
+            <app-client-process-timeline
+              *ngIf="timelineSteps.length"
+              [steps]="timelineSteps"
+            ></app-client-process-timeline>
+          </div>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1.1fr_0.9fr]">
+            <app-client-progress-donut
+              *ngIf="dashboardStats"
+              [completed]="dashboardStats.percentCompletado"
+              [inReview]="dashboardStats.percentEnRevision"
+              [pending]="dashboardStats.percentPendiente"
+            ></app-client-progress-donut>
+
+            <app-client-aerobot-recommendation
+              [recommendation]="aerobotRecommendation"
+              (goToDocument)="navigateToRecommendedDocument()"
+              (uploadNow)="uploadRecommendedDocument()"
+              (refreshRecommendation)="refreshAerobotRecommendation()"
+              (openChat)="openAerobotChatFromRecommendation()"
+            ></app-client-aerobot-recommendation>
+          </section>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1.1fr_0.9fr]">
+            <app-client-document-compliance
+              *ngIf="dashboardStats"
+              [total]="dashboardStats.totalDocumentos"
+              [completed]="dashboardStats.documentosAprobados + dashboardStats.documentosEnRevision"
+              [approved]="uploadedDocumentLabels"
+              [pending]="pendingDocumentLabels"
+            ></app-client-document-compliance>
+
+            <app-client-recent-activity [items]="recentActivity"></app-client-recent-activity>
+          </section>
+        </section>
+
+        <ng-container *ngIf="showEstado && activeSection === 'estado'">
+          <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.2fr_0.8fr]">
+              <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                  <div class="max-w-2xl">
+                    <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                      Estado del proceso
+                    </p>
+                    <h2 class="mt-4 text-3xl font-semibold tracking-tight">Centro de seguimiento del expediente</h2>
+                    <p class="mt-3 max-w-xl text-sm text-slate-600">
+                      Visualiza el estado actual, identifica bloqueos y ejecuta la siguiente accion recomendada para avanzar en la certificacion.
+                    </p>
+
+                    <div class="mt-5 flex flex-wrap gap-3">
+                      <span class="rounded-full px-4 py-2 text-sm font-semibold" [ngClass]="processStatusBadgeClasses">
+                        {{ resumen?.estadoProceso || 'Pendiente' }}
+                      </span>
+                      <span class="rounded-full px-4 py-2 text-sm font-semibold" [ngClass]="processPriorityClasses">
+                        {{ processPriorityLabel }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="grid min-w-[240px] grid-cols-2 gap-3">
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Avance</p>
+                      <p class="mt-2 text-3xl font-semibold">{{ resumen?.progreso || 0 }}%</p>
+                      <p class="mt-1 text-xs text-slate-500">Progreso integral</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Actualizado</p>
+                      <p class="mt-2 text-base font-semibold">{{ resumen?.ultimaActualizacion | date:'shortDate' }}</p>
+                      <p class="mt-1 text-xs text-slate-500">{{ resumen?.ultimaActualizacion | date:'shortTime' }}</p>
+                    </article>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Siguiente accion</p>
+                    <h3 class="mt-2 text-lg font-semibold text-slate-900">{{ nextActionTitle }}</h3>
+                  </div>
+                  <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                    <i class="fas fa-bolt"></i>
+                  </span>
+                </div>
+
+                <p class="mt-4 text-sm leading-6 text-slate-600">
+                  {{ nextActionDescription }}
+                </p>
+
+                <div class="mt-5 space-y-3">
+                  <button
+                    type="button"
+                    (click)="uploadRecommendedDocument()"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#173a93] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#10214f]"
+                  >
+                    <i class="fas fa-file-arrow-up"></i>
+                    <span>Subir siguiente documento</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="openLatestUploadedDocument()"
+                    [disabled]="!uploadedDocumentsSummary.length || !uploadedDocumentsSummary[0].hasUrl"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <i class="fas fa-eye"></i>
+                    <span>Ver ultimo documento: {{ latestUploadedDocumentTitle }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="navigateToRecommendedDocument()"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-white"
+                  >
+                    <i class="fas fa-folder-open"></i>
+                    <span>Ir a documentos</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[0.95fr_1.05fr]">
+            <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Radar documental</p>
+                  <h3 class="mt-2 text-lg font-semibold text-slate-900">Salud del expediente</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-wave-square"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 space-y-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="mb-2 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-600">Completado</span>
+                    <strong class="text-slate-900">{{ processCompletedPercent }}%</strong>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-200">
+                    <div class="h-2.5 rounded-full bg-emerald-500 transition-all duration-300" [style.width.%]="processCompletedPercent"></div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="mb-2 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-600">En revision</span>
+                    <strong class="text-slate-900">{{ processInReviewPercent }}%</strong>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-200">
+                    <div class="h-2.5 rounded-full bg-blue-500 transition-all duration-300" [style.width.%]="processInReviewPercent"></div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="mb-2 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-600">Pendiente</span>
+                    <strong class="text-slate-900">{{ processPendingPercent }}%</strong>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-200">
+                    <div class="h-2.5 rounded-full bg-amber-500 transition-all duration-300" [style.width.%]="processPendingPercent"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <article *ngFor="let card of processHealthCards" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl" [ngClass]="card.tone">
+                      <i class="fas" [ngClass]="card.icon"></i>
+                    </span>
+                  </div>
+                  <p class="mt-3 text-sm text-slate-500">{{ card.label }}</p>
+                  <p class="mt-1 text-2xl font-semibold text-slate-900">{{ card.value }}</p>
+                  <p class="mt-1 text-xs text-slate-500">{{ card.hint }}</p>
+                </article>
+              </div>
+            </article>
+
+            <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Ruta critica</p>
+                  <h3 class="mt-2 text-lg font-semibold text-slate-900">Bloqueos y siguientes pasos</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-route"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 grid gap-3 md:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Pendientes prioritarios</p>
+                  <div class="mt-3 space-y-2">
+                    <p *ngFor="let document of criticalPendingDocuments" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700">
+                      {{ document }}
+                    </p>
+                    <p *ngIf="!criticalPendingDocuments.length" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
+                      No hay pendientes prioritarios.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Monitor del estado</p>
+                  <div class="mt-3 space-y-3">
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                      <span class="text-slate-500">Documentos con movimiento</span>
+                      <strong class="text-slate-900">{{ resumen?.documentosCargados || 0 }}</strong>
+                    </div>
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                      <span class="text-slate-500">Observaciones activas</span>
+                      <strong class="text-slate-900">{{ resumen?.observaciones || 0 }}</strong>
+                    </div>
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                      <span class="text-slate-500">Ultimo documento cargado</span>
+                      <strong class="max-w-[140px] truncate text-slate-900">{{ latestUploadedDocumentTitle }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <div class="mt-1">
+            <app-client-process-timeline
+              *ngIf="timelineSteps.length"
+              [steps]="timelineSteps"
+            ></app-client-process-timeline>
+          </div>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[0.92fr_1.08fr]">
+            <app-client-aerobot-recommendation
+              [recommendation]="aerobotRecommendation"
+              (goToDocument)="navigateToRecommendedDocument()"
+              (uploadNow)="uploadRecommendedDocument()"
+              (refreshRecommendation)="refreshAerobotRecommendation()"
+              (openChat)="openAerobotChatFromRecommendation()"
+            ></app-client-aerobot-recommendation>
+
+            <app-client-recent-activity [items]="recentActivity"></app-client-recent-activity>
+          </section>
+        </ng-container>
+
+        <ng-container *ngIf="showEstado && activeSection === 'configuracion'">
+          <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.1fr_0.9fr]">
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                  <div class="max-w-2xl">
+                    <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                      Configuracion
+                    </p>
+                    <h2 class="mt-4 text-3xl font-semibold tracking-tight">Control de cuenta y preferencias</h2>
+                    <p class="mt-3 max-w-xl text-sm text-slate-600">
+                      Administra tu perfil, revisa la seguridad de la cuenta y personaliza como quieres recibir seguimiento del proceso.
+                    </p>
+                  </div>
+
+                  <div class="grid min-w-[240px] grid-cols-2 gap-3">
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Cuenta</p>
+                      <p class="mt-2 text-base font-semibold">{{ accountDisplayRole | titlecase }}</p>
+                      <p class="mt-1 text-xs text-slate-500">Rol actual</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Estado</p>
+                      <p class="mt-2 text-base font-semibold">{{ accountStatusLabel }}</p>
+                      <p class="mt-1 text-xs text-slate-500">Disponibilidad del panel</p>
+                    </article>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado de la cuenta</p>
+                    <h3 class="mt-2 text-lg font-semibold text-slate-900">Resumen rapido</h3>
+                  </div>
+                  <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="accountStatusClasses">
+                    {{ accountStatusLabel }}
+                  </span>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                  <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                    <span class="text-slate-500">Creada</span>
+                    <strong class="text-slate-900">{{ accountCreatedAtLabel }}</strong>
+                  </div>
+                  <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                    <span class="text-slate-500">Activada</span>
+                    <strong class="text-slate-900">{{ accountActivatedAtLabel }}</strong>
+                  </div>
+                  <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                    <span class="text-slate-500">Inicio preferido</span>
+                    <strong class="text-slate-900">{{ preferredStartSectionLabel }}</strong>
+                  </div>
+                  <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                    <span class="text-slate-500">Ultima actualizacion expediente</span>
+                    <strong class="text-slate-900">{{ resumen?.ultimaActualizacion ? (resumen?.ultimaActualizacion | date:'short') : 'Sin registro' }}</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr]">
+            <article class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Perfil</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-slate-900">Datos de la cuenta</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-user-gear"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Nombre</p>
+                  <p class="mt-2 text-sm font-semibold text-slate-900">{{ user.nombre }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Correo</p>
+                  <p class="mt-2 text-sm font-semibold text-slate-900">{{ user.email }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Telefono empresa</p>
+                  <p class="mt-2 text-sm font-semibold text-slate-900">{{ expediente?.companyData?.telefono || 'Pendiente' }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Empresa</p>
+                  <p class="mt-2 text-sm font-semibold text-slate-900">{{ expediente?.companyData?.razonSocial || user.nombre }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 md:col-span-2">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Cargo o responsable</p>
+                  <p class="mt-2 text-sm font-semibold text-slate-900">{{ accountDisplayRole | titlecase }}</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Seguridad</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-slate-900">Acceso y sesiones</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-shield-halved"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 space-y-3">
+                <button
+                  type="button"
+                  (click)="openChangePasswordModal()"
+                  class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition-all duration-200 hover:bg-white"
+                >
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">Cambiar contrasena</p>
+                    <p class="mt-1 text-xs text-slate-500">Prepara el acceso para una actualizacion de credenciales.</p>
+                  </div>
+                  <i class="fas fa-key text-slate-400"></i>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="closeOtherSessions()"
+                  class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition-all duration-200 hover:bg-white"
+                  [disabled]="isClosingOtherSessions"
+                >
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">Cerrar sesiones activas</p>
+                    <p class="mt-1 text-xs text-slate-500">Gestion centralizada de accesos desde otros dispositivos.</p>
+                  </div>
+                  <i class="fas text-slate-400" [ngClass]="isClosingOtherSessions ? 'fa-spinner fa-spin' : 'fa-user-lock'"></i>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="logout()"
+                  class="flex w-full items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-left transition-all duration-200 hover:bg-rose-100"
+                >
+                  <div>
+                    <p class="text-sm font-semibold text-rose-700">Cerrar sesion actual</p>
+                    <p class="mt-1 text-xs text-rose-600">Salir de manera segura del panel.</p>
+                  </div>
+                  <i class="fas fa-door-open text-rose-400"></i>
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr]">
+            <article class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Notificaciones</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-slate-900">Preferencias de seguimiento</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-bell"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 space-y-3">
+                <button
+                  *ngFor="let setting of notificationSettingItems"
+                  type="button"
+                  (click)="toggleNotificationSetting(setting.key)"
+                  class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition-all duration-200 hover:bg-white"
+                >
+                  <div class="flex items-start gap-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm">
+                      <i class="fas" [ngClass]="setting.icon"></i>
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">{{ setting.title }}</p>
+                      <p class="mt-1 text-xs text-slate-500">{{ setting.description }}</p>
+                    </div>
+                  </div>
+                  <span
+                    class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                    [ngClass]="notificationSettings[setting.key] ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'"
+                  >
+                    {{ notificationSettings[setting.key] ? 'Activo' : 'Pausado' }}
+                  </span>
+                </button>
+              </div>
+            </article>
+
+            <article class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Preferencias del panel</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-slate-900">Experiencia de uso</h3>
+                </div>
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-700">
+                  <i class="fas fa-sliders"></i>
+                </span>
+              </div>
+
+              <div class="mt-5 space-y-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">Tutorial inicial</p>
+                      <p class="mt-1 text-xs text-slate-500">Define si el panel debe mostrar guias iniciales cuando apliquen.</p>
+                    </div>
+                    <button
+                      type="button"
+                      (click)="toggleTutorialPreference()"
+                      class="rounded-full px-3 py-1 text-xs font-semibold"
+                      [ngClass]="showTutorial ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'"
+                    >
+                      {{ showTutorial ? 'Visible' : 'Oculto' }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-sm font-semibold text-slate-900">Seccion de inicio</p>
+                  <p class="mt-1 text-xs text-slate-500">Selecciona la vista que se abrira por defecto al entrar al panel.</p>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" (click)="setPreferredStartSection('dashboard')" class="rounded-full px-4 py-2 text-xs font-semibold" [ngClass]="preferredStartSection === 'dashboard' ? 'bg-[#173a93] text-white' : 'bg-white text-slate-700 border border-slate-200'">Tablero</button>
+                    <button type="button" (click)="setPreferredStartSection('documentos')" class="rounded-full px-4 py-2 text-xs font-semibold" [ngClass]="preferredStartSection === 'documentos' ? 'bg-[#173a93] text-white' : 'bg-white text-slate-700 border border-slate-200'">Documentos</button>
+                    <button type="button" (click)="setPreferredStartSection('estado')" class="rounded-full px-4 py-2 text-xs font-semibold" [ngClass]="preferredStartSection === 'estado' ? 'bg-[#173a93] text-white' : 'bg-white text-slate-700 border border-slate-200'">Estado</button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p class="text-sm font-semibold text-slate-900">Formato de fecha</p>
+                  <p class="mt-1 text-xs text-slate-500">Ajusta como quieres visualizar las fechas del panel.</p>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" (click)="setPreferredDateFormat('short')" class="rounded-full px-4 py-2 text-xs font-semibold" [ngClass]="preferredDateFormat === 'short' ? 'bg-[#173a93] text-white' : 'bg-white text-slate-700 border border-slate-200'">Corto</button>
+                    <button type="button" (click)="setPreferredDateFormat('long')" class="rounded-full px-4 py-2 text-xs font-semibold" [ngClass]="preferredDateFormat === 'long' ? 'bg-[#173a93] text-white' : 'bg-white text-slate-700 border border-slate-200'">Largo</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="mt-3 rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Soporte</p>
+                <h3 class="mt-2 text-2xl font-semibold text-slate-900">Ayuda y acompanamiento</h3>
+                <p class="mt-2 max-w-2xl text-sm text-slate-600">
+                  Accede al bot, contacta soporte o abre el canal comercial sin salir del flujo de certificacion.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" (click)="openAerobotChat()" class="inline-flex items-center gap-2 rounded-2xl bg-[#173a93] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#10214f]">
+                  <i class="fas fa-robot"></i>
+                  <span>Hablar con AeroBot</span>
+                </button>
+                <button type="button" (click)="openSupportWhatsApp()" class="inline-flex items-center gap-2 rounded-2xl bg-[#22c55e] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#16a34a]">
+                  <i class="fab fa-whatsapp"></i>
+                  <span>WhatsApp</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </ng-container>
+
+        <ng-container *ngIf="!showEstado && activeSection === 'dashboard'">
+          <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.15fr_0.85fr]">
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Activacion requerida</p>
+                <h2 class="mt-3 text-2xl font-semibold text-slate-900">Activa tu acceso completo</h2>
+                <p class="mt-2 max-w-2xl text-sm text-slate-600">
+                  Recuerda que para acceder a todos los beneficios del sistema debes adquirir un plan e ingresar el codigo que se te asigno.
+                </p>
+              </article>
+
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex h-full flex-col justify-between gap-4">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Desbloqueo del panel</p>
+                    <h3 class="mt-3 text-lg font-semibold text-slate-900">Todo se habilita al ingresar el codigo</h3>
+                    <p class="mt-2 text-sm text-slate-600">
+                      Una vez activado se mostraran Mis Expedientes, Documentos, Estado del Proceso y la gestion completa del expediente.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      (click)="openCodigoModal()"
+                      class="inline-flex items-center gap-2 rounded-2xl bg-[#173a93] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#10214f]"
+                    >
+                      <i class="fas fa-key"></i>
+                      <span>Ingresar codigo</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="mb-4">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Planes de acompanamiento</p>
+              <h2 class="mt-2 text-2xl font-semibold text-slate-900">Selecciona el tipo de operacion para tu certificacion</h2>
+              <p class="mt-2 text-sm text-slate-600">Elige el plan que mejor se ajusta al alcance de tu operacion UAS.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-3">
+              <article
+                *ngFor="let plan of salesPlanCards"
+                class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <span class="inline-flex rounded-full px-4 py-1 text-sm font-semibold" [ngClass]="plan.badgeClasses">
+                    {{ plan.badge }}
+                  </span>
+                  <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                    <i class="fas" [ngClass]="plan.icon"></i>
+                  </span>
+                </div>
+
+                <h3 class="mt-5 text-2xl font-semibold text-slate-900">{{ plan.title }}</h3>
+                <p class="mt-3 text-sm leading-7 text-slate-600">{{ plan.description }}</p>
+
+                <ul class="mt-5 space-y-3 text-sm text-slate-700">
+                  <li *ngFor="let feature of plan.features" class="flex items-start gap-3">
+                    <span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                      <i class="fas fa-check text-xs"></i>
+                    </span>
+                    <span>{{ feature }}</span>
+                  </li>
+                </ul>
+
+                <p class="mt-5 text-base font-semibold text-slate-900">Cotizacion segun alcance</p>
+
+                <a
+                  href="https://wa.me/?text=Hola%2C%20quiero%20informacion%20sobre%20los%20planes%20de%20certificacion%20UAS."
+                  target="_blank"
+                  rel="noopener"
+                  class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#22c55e] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#16a34a]"
+                >
+                  <i class="fab fa-whatsapp"></i>
+                  <span>Contactar al area de ventas</span>
+                </a>
+              </article>
+            </div>
+          </section>
+        </ng-container>
+
+        <ng-container *ngIf="showEstado && isExpedientesSection">
+          <section *ngIf="loadingExpediente" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <p class="text-sm text-gray-500">Cargando expediente...</p>
+          </section>
+
+          <ng-container *ngIf="!loadingExpediente && expediente">
+            <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.35fr_0.65fr]">
+                <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  <div class="flex h-full flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                    <div class="max-w-2xl">
+                      <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                        Mis Expedientes
+                      </p>
+                      <h2 class="mt-4 text-3xl font-semibold tracking-tight">Gestion documental del proceso</h2>
+                      <p class="mt-3 max-w-xl text-sm text-slate-600">
+                        Gestiona la informacion de tu expediente y carga los documentos requeridos para el proceso.
+                      </p>
+                    </div>
+
+                    <div class="grid w-full max-w-[400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[380px] lg:max-w-[380px] lg:flex-none">
+                      <article class="min-w-0 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                        <p class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Progreso</p>
+                        <p class="mt-2 text-3xl font-semibold">{{ expediente.metrics.progress }}%</p>
+                        <p class="mt-1 text-xs text-slate-500">Completado</p>
+                      </article>
+                      <article class="min-w-0 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                        <p class="block whitespace-nowrap text-[9px] font-semibold uppercase tracking-normal text-slate-500">Documents</p>
+                        <p class="mt-2 text-3xl font-semibold">{{ expediente.metrics.uploadedCount }}/{{ expediente.metrics.totalDocuments }}</p>
+                        <p class="mt-1 text-xs text-slate-500">Registrados</p>
+                      </article>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado del expediente</p>
+                      <h3 class="mt-2 text-lg font-semibold text-slate-900">{{ expediente.estadoProcesoLabel }}</h3>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="expedienteStatusClasses">
+                      {{ expediente.estadoProcesoLabel }}
+                    </span>
+                  </div>
+
+                  <div class="mt-5 space-y-3">
+                    <div class="rounded-2xl bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                      <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-500">Progreso documental</span>
+                        <strong class="text-slate-900">{{ expediente.metrics.uploadedCount }}/{{ expediente.metrics.totalDocuments }}</strong>
+                      </div>
+                      <div class="mt-3 h-2.5 rounded-full bg-slate-200">
+                        <div class="h-2.5 rounded-full transition-all duration-300" [ngClass]="progressClasses" [style.width.%]="expediente.metrics.progress"></div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                      <div class="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                        <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Cargados</p>
+                        <p class="mt-2 text-2xl font-semibold text-slate-900">{{ expediente.metrics.uploadedCount }}</p>
+                      </div>
+                      <div class="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                        <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Pendientes</p>
+                        <p class="mt-2 text-2xl font-semibold text-slate-900">{{ expediente.metrics.totalDocuments - expediente.metrics.uploadedCount }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="grid grid-cols-1 gap-3 xl:grid-cols-[2fr_1fr]">
+              <form [formGroup]="companyForm" (ngSubmit)="saveCompanyData()" class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="mb-4 flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Base empresarial</p>
+                    <h3 class="mt-2 text-2xl font-semibold text-slate-900">Datos Empresa</h3>
+                    <p class="mt-1 text-sm text-gray-500">Informacion del explotador asociada al expediente.</p>
+                  </div>
+                  <button
+                    type="submit"
+                    [disabled]="companyFormInvalid"
+                    class="rounded-2xl bg-[#173a93] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#10214f] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {{ savingCompanyData ? 'Guardando...' : hasSavedCompanyData ? 'Editar datos empresa' : 'Guardar datos empresa' }}
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Razon social</span>
+                    <input formControlName="razonSocial" type="text" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">NIT</span>
+                    <input formControlName="nit" type="text" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                  <label class="block md:col-span-2">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Direccion</span>
+                    <input formControlName="direccion" type="text" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Telefono</span>
+                    <input formControlName="telefono" type="text" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Email empresa</span>
+                    <input formControlName="emailEmpresa" type="email" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                    <span class="mt-2 block text-xs text-red-600" *ngIf="companyForm.controls.emailEmpresa.invalid && companyForm.controls.emailEmpresa.touched">Ingresa un correo valido.</span>
+                  </label>
+                  <div class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Tipos de operacion</span>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                      <button
+                        type="button"
+                        (click)="companyOperationsExpanded = !companyOperationsExpanded"
+                        class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-200 hover:bg-slate-100"
+                      >
+                        <div>
+                          <p class="text-sm font-medium text-slate-700">Selecciona uno o varios tipos</p>
+                          <p class="mt-1 text-xs text-slate-500">
+                            {{ companyForm.controls.tipoOperacion.value.length }} seleccionadas
+                          </p>
+                        </div>
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm">
+                          <i class="fas" [ngClass]="companyOperationsExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                        </span>
+                      </button>
+
+                      <div *ngIf="companyOperationsExpanded" class="grid grid-cols-1 gap-3 border-t border-slate-200 p-3">
+                        <label *ngFor="let option of operationOptions" class="flex items-start gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-slate-700">
+                          <input type="checkbox" class="mt-1" [checked]="isOperationSelected(option)" (change)="onToggleOperation(option, $any($event.target).checked)" />
+                          <span>{{ option }}</span>
+                        </label>
+                      </div>
+                    </div>
+                    <span class="mt-2 block text-xs text-red-600" *ngIf="companyForm.controls.tipoOperacion.invalid && companyForm.controls.tipoOperacion.touched">Debes seleccionar al menos un tipo de operacion.</span>
+                  </div>
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-700">Fecha de registro</span>
+                    <input formControlName="fechaRegistro" type="date" class="w-full rounded-2xl border border-gray-200 bg-slate-50 px-3 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                </div>
+
+                <div class="mt-5 rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+                  <div class="mb-3 flex items-center justify-between">
+                    <h4 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Actividades CIIU</h4>
+                    <span class="rounded-full bg-white px-2 py-1 text-xs font-medium text-gray-500">{{ companyForm.controls.actividadCIIU.value.length }} seleccionadas</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-3 md:grid-cols-2" *ngIf="availableCiiuOptions.length; else noCiiuTpl">
+                    <label *ngFor="let option of availableCiiuOptions" class="flex items-start gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-slate-700">
+                      <input type="checkbox" class="mt-1" [checked]="isCiiuSelected(option)" (change)="onToggleCiiu(option, $any($event.target).checked)" />
+                      <span>{{ option }}</span>
+                    </label>
+                  </div>
+                </div>
+              </form>
+
+              <article class="rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Presentacion</p>
+                      <h3 class="mt-3 text-[1.75rem] font-semibold leading-tight">{{ expediente.companyData.razonSocial || 'Expediente del cliente' }}</h3>
+                    </div>
+                    <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-lg text-slate-700">
+                      <i class="fas fa-building"></i>
+                    </span>
+                  </div>
+                  <p class="mt-3 text-sm text-slate-600">
+                    {{ expediente.companyData.emailEmpresa || 'Sin correo registrado' }}
+                  </p>
+                  <div class="mt-5 grid grid-cols-1 gap-3">
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">NIT</p>
+                      <p class="mt-1 text-sm font-medium text-slate-900">{{ expediente.companyData.nit || 'Pendiente' }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                      <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Telefono</p>
+                      <p class="mt-1 text-sm font-medium text-slate-900">{{ expediente.companyData.telefono || 'Pendiente' }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                  <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Tipos de operacion</p>
+                    <p class="mt-1 text-sm text-slate-700">{{ expediente.companyData.tipoOperacion.length ? expediente.companyData.tipoOperacion.join(', ') : 'No definido' }}</p>
+                  </div>
+                  <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Actividades CIIU</p>
+                    <p class="mt-1 text-sm text-slate-700">{{ expediente.companyData.actividadCIIU.length ? expediente.companyData.actividadCIIU.join(', ') : 'Sin actividades seleccionadas.' }}</p>
+                  </div>
+                  <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Direccion</p>
+                    <p class="mt-1 text-sm text-slate-700">{{ expediente.companyData.direccion || 'Pendiente por registrar' }}</p>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <app-client-dis
+              *ngIf="activeSection === 'expedientes'"
+              [clientId]="user.id"
+              [companyData]="expediente.companyData"
+            ></app-client-dis>
+
+          </ng-container>
+        </ng-container>
+
+        <ng-container *ngIf="showEstado && isDocumentosSection">
+            <section *ngIf="loadingExpediente" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <p class="text-sm text-gray-500">Cargando documentos...</p>
+            </section>
+
+            <ng-container *ngIf="!loadingExpediente && expediente">
+            <section class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.35fr_0.65fr]">
+                <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  <div class="flex h-full flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                    <div class="max-w-2xl">
+                      <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                        Documentos
+                      </p>
+                      <h2 class="mt-4 text-3xl font-semibold tracking-tight">Centro documental del expediente</h2>
+                      <p class="mt-3 max-w-xl text-sm text-slate-600">
+                        Revisa rapidamente lo que ya cargaste, reemplaza archivos y completa los requisitos pendientes del proceso.
+                      </p>
+                    </div>
+
+                    <div class="grid w-full max-w-[400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[380px] lg:max-w-[380px] lg:flex-none">
+                      <article class="min-w-0 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                        <p class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Cargados</p>
+                        <p class="mt-2 text-3xl font-semibold">{{ resumen?.documentosCargados || 0 }}</p>
+                        <p class="mt-1 text-xs text-slate-500">Con movimiento</p>
+                      </article>
+                      <article class="min-w-0 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                        <p class="block whitespace-nowrap text-[9px] font-semibold uppercase tracking-normal text-slate-500">Pendientes</p>
+                        <p class="mt-2 text-3xl font-semibold">{{ resumen?.documentosPendientes || 0 }}</p>
+                        <p class="mt-1 text-xs text-slate-500">Por cargar</p>
+                      </article>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado documental</p>
+                      <h3 class="mt-2 text-lg font-semibold text-slate-900">{{ resumen?.estadoProceso || 'Pendiente' }}</h3>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="{
+                      'bg-blue-50 text-blue-700': resumen?.estadoProceso === 'En revisión',
+                      'bg-green-50 text-green-700': resumen?.estadoProceso === 'Aprobado',
+                      'bg-red-50 text-red-700': resumen?.estadoProceso === 'Requiere ajustes' || resumen?.estadoProceso === 'Pendiente'
+                    }">
+                      {{ resumen?.progreso || 0 }}%
+                    </span>
+                  </div>
+
+                  <div class="mt-5 rounded-2xl bg-slate-50 p-4">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-slate-500">Avance documental</span>
+                      <strong class="text-slate-900">{{ resumen?.documentosCargados || 0 }}/{{ documentDefinitions.length }}</strong>
+                    </div>
+                    <div class="mt-3 h-2.5 rounded-full bg-slate-200">
+                      <div class="h-2.5 rounded-full bg-[linear-gradient(90deg,#173a93,#3b82f6)] transition-all duration-300" [style.width.%]="resumen?.progreso || 0"></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <ng-container *ngIf="!uploadedDocumentsSummary.length">
+              <section class="mt-3 rounded-[30px] border border-dashed border-slate-200 bg-white px-6 py-10 text-center shadow-lg">
+                <p class="text-lg font-semibold text-slate-900">Todavia no hay documentos cargados</p>
+                <p class="mt-2 text-sm text-slate-500">Usa las tarjetas de abajo para subir tu primer PDF al expediente.</p>
+              </section>
+            </ng-container>
+
+            <app-client-uploaded-documents
+              class="mt-3 block"
+              [documents]="uploadedDocumentsSummary"
+              (view)="openDocument($event)"
+              (replace)="openUploadModal($any($event))"
+            ></app-client-uploaded-documents>
+
+            <section class="mt-3 rounded-[30px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Repositorio activo</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-slate-900">Documentos del expediente</h3>
+                  <p class="mt-1 text-sm text-gray-500">Carga y administra los documentos requeridos para tu expediente.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <article *ngFor="let doc of documentDefinitions" class="rounded-[26px] border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                      <h4 class="text-base font-semibold text-slate-900">{{ doc.title }}</h4>
+                      <p class="mt-1 text-xs text-gray-500">Ultima actualizacion: {{ formatUploadedAt(doc.key) }}</p>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold" [ngClass]="documentStatusClasses(doc.key)">
+                      {{ documentStatusLabel(doc.key) }}
+                    </span>
+                  </div>
+
+                  <details class="mt-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3">
+                    <summary class="cursor-pointer text-sm font-semibold text-slate-700">Requisitos</summary>
+                    <ul class="mt-2 space-y-2 text-sm text-gray-600">
+                      <li *ngFor="let requirement of doc.requirements">{{ requirement }}</li>
+                    </ul>
+                  </details>
+
+                  <div class="mt-4 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      (click)="openUploadModal(doc.key)"
+                      class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700"
+                    >
+                      {{ expediente.documentos[doc.key].url ? 'Reemplazar' : 'Subir documento' }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="openDocument(doc.key)"
+                      [disabled]="!expediente.documentos[doc.key].url"
+                      class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-200 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Ver documento
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </section>
+            </ng-container>
+        </ng-container>
+      </main>
+
+      <section *ngIf="isCodigoModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" (click)="closeCodigoModal()">
+        <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl" (click)="$event.stopPropagation()">
+          <h3 class="text-xl font-semibold text-slate-900">Ingresar codigo de acceso</h3>
+          <p class="mt-2 text-sm text-gray-600">Ingresa el codigo asignado para habilitar el acceso completo.</p>
+          <input type="text" [value]="activationCode" (input)="activationCode = $any($event.target).value" placeholder="Codigo de acceso" class="mt-5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+          <p class="mt-2 text-sm text-red-600" *ngIf="activationError">{{ activationError }}</p>
+          <div class="mt-6 flex justify-end gap-3">
+            <button type="button" (click)="closeCodigoModal()" class="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition-all duration-200 hover:bg-gray-100">Cancelar</button>
+            <button type="button" (click)="activarCodigo()" [disabled]="activatingCode" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{{ activatingCode ? 'Activando...' : 'Activar codigo' }}</button>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="isChangePasswordModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeChangePasswordModal()">
+        <div class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-2xl" (click)="$event.stopPropagation()">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-semibold text-slate-900">Cambiar contrasena</h3>
+              <p class="mt-2 text-sm text-gray-600">Actualiza tus credenciales y mantendremos activa solo esta sesion actual.</p>
+            </div>
+            <button type="button" (click)="closeChangePasswordModal()" class="rounded-full bg-gray-100 p-3 text-slate-600 transition-all duration-200 hover:bg-gray-200">
+              <i class="fas fa-xmark"></i>
+            </button>
+          </div>
+
+          <form [formGroup]="changePasswordForm" (ngSubmit)="submitPasswordChange()" class="mt-6 space-y-4">
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Contrasena actual</span>
+              <input formControlName="currentPassword" type="password" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Nueva contrasena</span>
+              <input formControlName="newPassword" type="password" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <span class="mt-2 block text-xs text-red-600" *ngIf="changePasswordForm.controls.newPassword.touched && changePasswordForm.controls.newPassword.invalid">La nueva contrasena debe tener al menos 8 caracteres.</span>
+            </label>
+
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Confirmar nueva contrasena</span>
+              <input formControlName="confirmPassword" type="password" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+
+            <p class="text-sm text-red-600" *ngIf="changePasswordError">{{ changePasswordError }}</p>
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" (click)="closeChangePasswordModal()" class="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition-all duration-200 hover:bg-gray-100">Cancelar</button>
+              <button type="submit" [disabled]="isChangingPassword" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <span *ngIf="isChangingPassword" class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+                <span>{{ isChangingPassword ? 'Actualizando...' : 'Guardar nueva contrasena' }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section *ngIf="showUploadModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" (click)="closeUploadModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-white p-8 shadow-2xl" (click)="$event.stopPropagation()">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-semibold text-slate-900">{{ activeUploadDefinition?.title }}</h3>
+              <p class="mt-2 text-sm text-gray-600">Carga PDF maximo 10MB. El archivo se guarda solo en Cloudflare R2.</p>
+            </div>
+            <button type="button" (click)="closeUploadModal()" class="rounded-full bg-gray-100 p-3 text-slate-600 transition-all duration-200 hover:bg-gray-200">
+              <i class="fas fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="mt-6 rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200" [ngClass]="uploadDragging ? 'border-blue-400 bg-blue-50' : 'border-gray-300 bg-gray-50'" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onFileDrop($event)">
+            <i class="fas fa-cloud-arrow-up text-3xl text-blue-600"></i>
+            <p class="mt-4 text-base font-semibold text-slate-900">Arrastra y suelta aqui tu PDF</p>
+            <p class="mt-2 text-sm text-gray-500">o usa el selector para cargar el documento</p>
+            <input #filePicker type="file" accept="application/pdf" class="hidden" (change)="onFilePicked($event)" />
+            <button type="button" (click)="filePicker.click()" class="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700">Seleccionar PDF</button>
+          </div>
+
+          <div *ngIf="selectedUploadFile" class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div class="flex items-center justify-between gap-3">
+              <span class="truncate">{{ selectedUploadFile.name }}</span>
+              <span class="shrink-0">{{ (selectedUploadFile.size / 1024 / 1024).toFixed(2) }} MB</span>
+            </div>
+          </div>
+
+          <p class="mt-4 text-sm text-red-600" *ngIf="uploadError">{{ uploadError }}</p>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button type="button" (click)="closeUploadModal()" class="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition-all duration-200 hover:bg-gray-100">Cancelar</button>
+            <button type="button" (click)="uploadSelectedDocument()" [disabled]="uploadingDocument" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+              <span *ngIf="uploadingDocument" class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+              <span>{{ uploadingDocument ? 'Subiendo...' : 'Subir documento' }}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      </div>
+      <app-aerobot-widget></app-aerobot-widget>
+    </section>
+  </div>
+</div>
+
+<ng-template #activationCardTpl>
+  <div class="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+    <p class="text-sm text-slate-600">
+      Ingresa el codigo asignado para habilitar Mis Expedientes y continuar con la gestion documental.
+    </p>
+    <button
+      type="button"
+      (click)="openCodigoModal()"
+      class="mt-4 inline-flex items-center gap-2 rounded-2xl bg-[#173a93] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#10214f]"
+    >
+      <i class="fas fa-key"></i>
+      <span>Ingresar codigo</span>
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #noCiiuTpl>
+  <div class="rounded-xl border border-gray-200 bg-white px-3 py-4 text-sm text-gray-500">
+    Selecciona primero un tipo de operacion para habilitar las actividades CIIU disponibles.
+  </div>
+</ng-template>
+
+<ng-template #loadingTpl>
+  <section class="fixed inset-0 flex items-center justify-center bg-slate-50">
+    <div class="flex flex-col items-center gap-4">
+      <div class="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+      <p class="text-base font-semibold text-blue-800">Cargando dashboard...</p>
+    </div>
+  </section>
+</ng-template>

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface DISManagementPerson {
   cargo: string;
@@ -12,9 +13,9 @@ export interface DISManagementPerson {
 export interface DISUASItem {
   marca: string;
   modelo: string;
-  cantidad: number;
+  cantidad: number | '';
   pbmo: string;
-  posesion: 'Propia' | 'Arriendo';
+  posesion: '' | 'Propia' | 'Arriendo';
   tipoOperacion: string;
   numeroRegistroRUAS: string;
 }
@@ -22,8 +23,8 @@ export interface DISUASItem {
 export interface DISETAItem {
   marca: string;
   modelo: string;
-  cantidad: number;
-  posesion: 'Propia' | 'Arriendo';
+  cantidad: number | '';
+  posesion: '' | 'Propia' | 'Arriendo';
   tipoOperacion: string;
   numeroRegistroRETA: string;
 }
@@ -93,8 +94,8 @@ interface DISResponse {
 @Injectable({ providedIn: 'root' })
 export class DisService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:3000/api/dis';
-  private readonly collaboratorBaseUrl = 'http://localhost:3000/api/colaborador/dis';
+  private readonly baseUrl = `${environment.apiBaseUrl}/dis`;
+  private readonly collaboratorBaseUrl = `${environment.apiBaseUrl}/colaborador/dis`;
 
   createDIS(payload: DISPayload): Observable<DISResponse> {
     return this.http.post<DISResponse>(this.baseUrl, payload);

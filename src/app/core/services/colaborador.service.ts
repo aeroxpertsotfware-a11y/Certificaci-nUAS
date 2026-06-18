@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface ColaboradorUser {
   _id: string;
@@ -27,6 +28,7 @@ export interface CollaboratorProcessListItem {
   empresa: string;
   nit: string;
   estado: 'Activado' | 'En proceso' | 'Con observaciones' | 'Finalizado';
+  porcentajeAvance: number;
   fechaRegistro: string;
 }
 
@@ -101,8 +103,8 @@ interface ProcessDetailResponse {
 @Injectable({ providedIn: 'root' })
 export class ColaboradorService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:3000/api/colaborador';
-  private readonly processBaseUrl = 'http://localhost:3000/api/collaborator/processes';
+  private readonly baseUrl = `${environment.apiBaseUrl}/colaborador`;
+  private readonly processBaseUrl = `${environment.apiBaseUrl}/collaborator/processes`;
 
   getUsuarios(): Observable<UsuariosResponse> {
     return this.http.get<UsuariosResponse>(`${this.baseUrl}/usuarios`);

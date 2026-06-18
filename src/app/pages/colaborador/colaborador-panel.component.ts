@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService, AuthUser } from '../../core/services/auth.service';
@@ -27,7 +28,7 @@ interface ManualOption {
 @Component({
   selector: 'app-colaborador-panel',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProcesosComponent, ProcesoDetalleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ProcesosComponent, ProcesoDetalleComponent],
   templateUrl: './colaborador-panel.component.html',
   styleUrl: './colaborador-panel.component.scss'
 })
@@ -56,6 +57,10 @@ export class ColaboradorPanelComponent implements OnInit, OnDestroy {
   manualIaJobId = '';
   manualIaJob: ManualIaJobResponse | null = null;
   manualIaError = '';
+  manualIaCompanies: Array<{ clientId: string; empresa: string; nit: string; tipoOperacion: string[] }> = [];
+  loadingManualIaCompanies = false;
+  manualIaCompaniesError = '';
+  selectedManualIaClientId = '';
   private manualIaPollingTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly manuales: ManualOption[] = [
@@ -127,12 +132,19 @@ export class ColaboradorPanelComponent implements OnInit, OnDestroy {
   openManual(manual: ManualKey): void {
     this.section = 'manuales';
     this.selectedManual = manual;
+    if (manual === 'sms') {
+      this.loadManualIaCompanies();
+    }
     void this.router.navigateByUrl('/colaborador');
     this.closeSidebar();
   }
 
   iniciarGeneracionManualIa(): void {
     if (this.selectedManual !== 'sms' || this.manualIaStarting) {
+      return;
+    }
+    if (!this.selectedManualIaClientId) {
+      this.manualIaError = 'Debes seleccionar una empresa activa antes de generar el manual SMS.';
       return;
     }
 
@@ -143,7 +155,7 @@ export class ColaboradorPanelComponent implements OnInit, OnDestroy {
     this.manualIaJobId = '';
     this.stopManualIaPolling();
 
-    this.manualesIaService.iniciarGeneracion('sms').subscribe({
+    this.manualesIaService.iniciarGeneracion('sms', this.selectedManualIaClientId).subscribe({
       next: (response) => {
         this.manualIaJobId = response.jobId;
         this.manualIaStarting = false;
@@ -215,6 +227,18 @@ export class ColaboradorPanelComponent implements OnInit, OnDestroy {
 
   get canDownloadManualIa(): boolean {
     return this.manualIaJob?.status === 'done' && Boolean(this.manualIaJob?.downloadUrl || this.manualIaJobId);
+  }
+
+  get selectedManualIaCompany() {
+    return this.manualIaCompanies.find((item) => item.clientId === this.selectedManualIaClientId) || null;
+  }
+
+  get manualIaProgressLabel(): string {
+    if (!this.manualIaJob?.totalChapters) {
+      return 'Sin capítulos cargados';
+    }
+
+    return `${this.manualIaJob.completedChapters || 0} de ${this.manualIaJob.totalChapters} capítulos`;
   }
 
   goUsuarios(): void {
@@ -341,5 +365,31 @@ export class ColaboradorPanelComponent implements OnInit, OnDestroy {
       clearInterval(this.manualIaPollingTimer);
       this.manualIaPollingTimer = null;
     }
+  }
+
+  private loadManualIaCompanies(): void {
+    if (this.loadingManualIaCompanies || this.manualIaCompanies.length) {
+      return;
+    }
+
+    this.loadingManualIaCompanies = true;
+    this.manualIaCompaniesError = '';
+
+    this.colaboradorService.getActiveProcesses().subscribe({
+      next: (response) => {
+        this.manualIaCompanies = (response.data || []).map((item) => ({
+          clientId: item.clientId,
+          empresa: item.empresa,
+          nit: item.nit,
+          tipoOperacion: [],
+        }));
+        this.selectedManualIaClientId = this.manualIaCompanies[0]?.clientId || '';
+        this.loadingManualIaCompanies = false;
+      },
+      error: (error) => {
+        this.loadingManualIaCompanies = false;
+        this.manualIaCompaniesError = error?.error?.message ?? 'No fue posible cargar las empresas activas.';
+      }
+    });
   }
 }

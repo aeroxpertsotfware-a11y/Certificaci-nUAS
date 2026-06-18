@@ -3,6 +3,7 @@ import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/cor
 import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DisService } from '../../../../core/services/dis.service';
+import { ExpedienteDocumentosComponent } from '../../../../shared/components/expediente-documentos/expediente-documentos.component';
 import {
   CollaboratorProcessDetail,
   CollaboratorProcessDocument,
@@ -12,7 +13,7 @@ import {
 @Component({
   selector: 'app-proceso-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ExpedienteDocumentosComponent],
   templateUrl: './proceso-detalle.component.html'
 })
 export class ProcesoDetalleComponent implements OnChanges {
@@ -39,6 +40,7 @@ export class ProcesoDetalleComponent implements OnChanges {
   savingStatus = false;
   generatingDis = false;
   disGenerationError = '';
+  documentosRefreshToken = 0;
   selectedProcessStatus = 'Activado';
 
   readonly processStatuses = ['Activado', 'En proceso', 'Con observaciones', 'Finalizado'];
@@ -356,17 +358,7 @@ export class ProcesoDetalleComponent implements OnChanges {
   }
 
   get canGenerateDis(): boolean {
-    return Boolean(
-      this.detail?.client.isActivated &&
-        this.detail?.process.dis?.sectionA?.nombreSolicitanteOrganizacion &&
-        this.detail?.process.dis?.sectionC?.tipoSolicitud &&
-        this.detail?.process.dis?.sectionC?.tiposOperacion?.length &&
-        this.detail?.process.dis?.sectionD?.uas?.length &&
-        this.detail?.process.dis?.sectionE?.eta?.length &&
-        this.detail?.process.dis?.sectionG?.nombreDeclarante &&
-        this.detail?.process.dis?.sectionG?.cargo &&
-        this.detail?.process.dis?.sectionG?.fecha
-    );
+    return Boolean(this.detail?.client.isActivated && this.detail?.kpis.disCompletado);
   }
 
   generateDisDocument(): void {
@@ -394,6 +386,7 @@ export class ProcesoDetalleComponent implements OnChanges {
         link.download = fileName;
         link.click();
         URL.revokeObjectURL(objectUrl);
+        this.documentosRefreshToken += 1;
         this.generatingDis = false;
       },
       error: (error) => {

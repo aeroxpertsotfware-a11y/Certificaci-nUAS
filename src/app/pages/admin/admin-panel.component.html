@@ -1,0 +1,1162 @@
+<div class="relative min-h-screen bg-white">
+
+  <section *ngIf="bootLoading" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/20 backdrop-blur-sm">
+    <div class="flex flex-col items-center gap-3 rounded-[28px] bg-white px-8 py-6 shadow-2xl">
+      <div class="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+      <p class="text-sm font-semibold text-slate-700">Cargando panel administrador...</p>
+    </div>
+  </section>
+
+  <button
+    type="button"
+    class="fixed left-3 top-3 z-50 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0f2a78] text-white shadow-lg lg:hidden"
+    (click)="toggleSidebar()"
+    aria-label="Abrir menu admin"
+  >
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div *ngIf="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" (click)="closeSidebar()"></div>
+
+  <div class="relative z-10 flex min-h-screen">
+    <aside
+      class="fixed inset-y-0 left-0 z-50 w-[288px] rounded-r-[34px] border-r border-y border-slate-200/45 bg-[rgba(232,235,240,0.75)] px-4 py-4 text-slate-900 shadow-[0_10px_24px_rgba(148,163,184,0.10)] transition-transform duration-300 lg:translate-x-0"
+      [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-[110%] lg:translate-x-0'"
+    >
+      <div class="flex h-full flex-col overflow-hidden px-2 py-2">
+        <div class="rounded-[24px] bg-[rgba(232,235,240,0.75)] px-4 pb-3 pt-4 text-center">
+          <div class="mx-auto flex max-w-[160px] items-center justify-center">
+            <img src="/logoAeroXpert.png" alt="AeroXpert" class="h-14 w-auto object-contain brightness-[1.35] contrast-[1.05]" />
+          </div>
+          <div class="mt-3">
+            <h2 class="text-[1.15rem] font-semibold leading-none text-slate-900">Administrador</h2>
+            <p class="mt-2 text-sm text-slate-700">{{ user?.nombre }}</p>
+            <p class="mt-1 text-[10px] uppercase tracking-[0.22em] text-cyan-700">Workspace activo</p>
+          </div>
+        </div>
+
+        <div class="mt-3 px-3">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.32em] text-slate-400">Navegacion</p>
+        </div>
+
+      <nav class="client-scroll mt-3 flex h-full flex-1 flex-col overflow-y-auto px-1 pb-2">
+        <button
+          type="button"
+          (click)="goTo('dashboard')"
+          class="client-nav-item w-full text-left transition-all duration-200"
+          [ngClass]="section === 'dashboard' ? 'client-nav-item-active' : 'client-nav-item-plain'"
+        >
+          <span class="client-nav-item-inner">
+            <span class="client-nav-icon" [ngClass]="section === 'dashboard' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+              <i class="fas fa-chart-line"></i>
+            </span>
+            <span class="client-nav-label">Dashboard admin</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          (click)="goTo('clientes')"
+          class="client-nav-item client-nav-item-pill mt-2 w-full text-left transition-all duration-200"
+          [ngClass]="section === 'clientes' ? 'client-nav-item-active' : 'client-nav-item-pill'"
+        >
+          <span class="client-nav-item-inner">
+            <span class="client-nav-icon" [ngClass]="section === 'clientes' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+              <i class="fas fa-users"></i>
+            </span>
+            <span class="client-nav-label">Clientes</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          (click)="goTo('codigos')"
+          class="client-nav-item mt-2 w-full text-left transition-all duration-200"
+          [ngClass]="section === 'codigos' ? 'client-nav-item-active' : 'client-nav-item-plain'"
+        >
+          <span class="client-nav-item-inner">
+            <span class="client-nav-icon" [ngClass]="section === 'codigos' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+              <i class="fas fa-key"></i>
+            </span>
+            <span class="client-nav-label">Codigos</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          (click)="goTo('estadisticas')"
+          class="client-nav-item mt-2 w-full text-left transition-all duration-200"
+          [ngClass]="section === 'estadisticas' ? 'client-nav-item-active' : 'client-nav-item-plain'"
+        >
+          <span class="client-nav-item-inner">
+            <span class="client-nav-icon" [ngClass]="section === 'estadisticas' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+              <i class="fas fa-signal"></i>
+            </span>
+            <span class="client-nav-label">Estadisticas</span>
+          </span>
+        </button>
+
+        <div class="mt-auto px-1 pt-6">
+          <div class="mx-3 mb-3 h-px bg-slate-200"></div>
+          <button
+            type="button"
+            (click)="logout()"
+            class="client-nav-item client-nav-item-plain w-full text-left transition-all duration-200"
+          >
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon client-nav-icon-idle">
+                <i class="fas fa-door-open"></i>
+              </span>
+              <span class="client-nav-label">Cerrar sesion</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+      </div>
+    </aside>
+
+    <section class="min-w-0 flex-1 lg:ml-[288px]">
+      <div class="px-3 py-3 md:px-4 md:py-4">
+      <header class="sticky top-3 z-30 mb-3 rounded-[30px] border border-slate-200 bg-white px-5 py-3 shadow-md">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Desarrollado por</p>
+            </div>
+            <img src="/logoAeroXpert.png" alt="Desarrollado por" class="h-8 w-auto object-contain md:h-9" />
+          </div>
+          <div class="flex items-center gap-3 rounded-2xl bg-[#edf3f9] px-3 py-2 text-sm">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#dbe5ef] text-xs font-bold text-slate-700">
+              {{ user?.nombre?.charAt(0) || 'A' }}
+            </div>
+            <div class="leading-tight">
+              <p class="font-semibold text-slate-900">{{ user?.nombre }}</p>
+              <p class="text-xs uppercase tracking-wide text-slate-500">{{ user?.rol }}</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <p *ngIf="errorMessage" class="mb-3 rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-sm text-red-700">{{ errorMessage }}</p>
+
+      <main class="space-y-2">
+        <section *ngIf="section === 'dashboard'" class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.35fr_0.65fr]">
+              <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                  <div class="max-w-2xl">
+                    <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
+                      Vista ejecutiva
+                    </p>
+                    <h2 class="mt-4 text-3xl font-semibold tracking-tight">Centro de control administrativo</h2>
+                    <p class="mt-3 max-w-xl text-sm text-slate-600">
+                      Supervisa clientes, controla codigos de activacion y revisa la salud operativa del sistema desde un solo lugar.
+                    </p>
+                  </div>
+
+                  <div class="grid min-w-[220px] grid-cols-2 gap-3">
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Clientes</p>
+                      <p class="mt-2 text-3xl font-semibold">{{ totalClientes }}</p>
+                      <p class="mt-1 text-xs text-slate-500">Base registrada</p>
+                    </article>
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Codigos</p>
+                      <p class="mt-2 text-3xl font-semibold">{{ totalCodigosActivos }}</p>
+                      <p class="mt-1 text-xs text-slate-500">Activos</p>
+                    </article>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Estado del panel</p>
+                    <h3 class="mt-2 text-lg font-semibold text-slate-900">Resumen operativo</h3>
+                  </div>
+                  <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700" *ngIf="overview">
+                    {{ selectedRange === '7d' ? '7 dias' : selectedRange === '30d' ? '30 dias' : selectedRange === '90d' ? '90 dias' : '1 ano' }}
+                  </span>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                  <div class="rounded-2xl bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-slate-500">Clientes activados</span>
+                      <strong class="text-slate-900">{{ totalActivados }}</strong>
+                    </div>
+                    <div class="mt-3 h-2.5 rounded-full bg-slate-200">
+                      <div class="h-2.5 rounded-full bg-[linear-gradient(90deg,#173a93,#3b82f6)] transition-all duration-300" [style.width.%]="totalClientes > 0 ? (totalActivados / totalClientes) * 100 : 0"></div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Usados</p>
+                      <p class="mt-2 text-2xl font-semibold text-slate-900">{{ totalCodigosUsados }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Pendientes</p>
+                      <p class="mt-2 text-2xl font-semibold text-slate-900">{{ totalNoActivados }}</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+          <section class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                  <i class="fas fa-users"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Clientes</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ totalClientes }}</p>
+              <p class="mt-1 text-sm text-slate-500">Registrados</p>
+            </article>
+
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                  <i class="fas fa-circle-check"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Activados</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ totalActivados }}</p>
+              <p class="mt-1 text-sm text-slate-500">Clientes activos</p>
+            </article>
+
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+                  <i class="fas fa-key"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Codigos</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ totalCodigosActivos }}</p>
+              <p class="mt-1 text-sm text-slate-500">Activos</p>
+            </article>
+
+            <article class="rounded-[26px] border border-white/60 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
+                  <i class="fas fa-check-double"></i>
+                </span>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Usados</span>
+              </div>
+              <p class="mt-4 text-3xl font-semibold text-slate-900">{{ totalCodigosUsados }}</p>
+              <p class="mt-1 text-sm text-slate-500">Codigos utilizados</p>
+            </article>
+          </section>
+
+          <article class="mt-3 rounded-[28px] border border-slate-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-lg font-semibold text-slate-900">Vista pro del panel</h2>
+              <div class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1">
+                <button
+                  type="button"
+                  class="rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200"
+                  [ngClass]="selectedRange === '7d' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'"
+                  (click)="setRange('7d')"
+                >
+                  7 días
+                </button>
+                <button
+                  type="button"
+                  class="rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200"
+                  [ngClass]="selectedRange === '30d' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'"
+                  (click)="setRange('30d')"
+                >
+                  30 días
+                </button>
+                <button
+                  type="button"
+                  class="rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200"
+                  [ngClass]="selectedRange === '90d' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'"
+                  (click)="setRange('90d')"
+                >
+                  90 días
+                </button>
+                <button
+                  type="button"
+                  class="rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200"
+                  [ngClass]="selectedRange === '1y' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'"
+                  (click)="setRange('1y')"
+                >
+                  1 año
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <ng-container *ngIf="loadingOverview">
+            <article class="mt-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-md md:col-span-2 xl:col-span-3">
+              <div class="h-5 w-48 animate-pulse rounded bg-slate-200"></div>
+              <div class="mt-6 h-40 animate-pulse rounded-2xl bg-slate-100"></div>
+            </article>
+            <article class="mt-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-md md:col-span-2 xl:col-span-1">
+              <div class="h-5 w-40 animate-pulse rounded bg-slate-200"></div>
+              <div class="mt-4 space-y-3">
+                <div *ngFor="let _ of [1,2,3,4]" class="h-12 animate-pulse rounded-xl bg-slate-100"></div>
+              </div>
+            </article>
+          </ng-container>
+
+          <ng-container *ngIf="!loadingOverview">
+            <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1.2fr_0.8fr]">
+              <article class="rounded-[28px] border border-white/60 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="mb-4 flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Rendimiento</p>
+                    <h3 class="mt-2 text-lg font-semibold text-slate-900">Activaciones por mes</h3>
+                  </div>
+                  <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {{ overview?.totals?.clientsActivated ?? 0 }} activados
+                  </span>
+                </div>
+                <div class="flex h-40 items-end gap-3">
+                  <div *ngFor="let item of activationsByMonth" class="flex min-w-0 flex-1 flex-col items-center gap-2">
+                    <div class="flex h-32 w-full items-end">
+                      <div class="w-full rounded-t-lg bg-gradient-to-t from-blue-600 to-indigo-500 transition-all duration-300" [style.height.%]="getBarHeight(item.count)"></div>
+                    </div>
+                    <span class="text-[11px] font-medium uppercase text-slate-500">{{ monthLabel(item.month) }}</span>
+                    <span class="text-xs font-semibold text-slate-700">{{ item.count }}</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-[28px] border border-white/60 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Actividad</p>
+                <h3 class="mt-2 text-lg font-semibold text-slate-900">Actividad reciente</h3>
+                <div *ngIf="dashboardActivityFeed.length === 0" class="mt-5 rounded-xl bg-slate-50 px-4 py-6 text-sm text-slate-500">
+                  Sin actividad reciente.
+                </div>
+                <div *ngIf="dashboardActivityFeed.length > 0" class="mt-5 max-h-72 space-y-2 overflow-y-auto pr-1">
+                  <div *ngFor="let activity of dashboardActivityFeed" class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <p class="text-sm font-medium text-slate-800">{{ activity.label }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ formatActivityDate(activity.timestamp) }}</p>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <section class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr]">
+              <article class="rounded-[28px] border border-white/60 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Distribucion</p>
+                <h3 class="mt-2 text-lg font-semibold text-slate-900">Distribución por estado</h3>
+                <div class="mt-5 flex items-center justify-center">
+                  <div class="relative h-44 w-44 rounded-full" [style.background]="donutStyle">
+                    <div class="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-inner"></div>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm">
+                  <p class="flex items-center justify-between text-slate-700">
+                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Activados</span>
+                    <strong>{{ statusDistribution.activated }}</strong>
+                  </p>
+                  <p class="flex items-center justify-between text-slate-700">
+                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>Pendientes</span>
+                    <strong>{{ statusDistribution.notActivated }}</strong>
+                  </p>
+                  <p class="flex items-center justify-between text-slate-700">
+                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>Código asignado</span>
+                    <strong>{{ statusDistribution.codeAssigned }}</strong>
+                  </p>
+                </div>
+              </article>
+
+              <article class="rounded-[28px] border border-white/60 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Resumen</p>
+                <h3 class="mt-2 text-lg font-semibold text-slate-900">Top clientes</h3>
+              <div class="mb-4 flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500">Datos reales desde MongoDB</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full table-auto text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                      <th class="px-3 py-3">Cliente</th>
+                      <th class="px-3 py-3">Manuales generados</th>
+                      <th class="px-3 py-3">Estado</th>
+                      <th class="px-3 py-3">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let client of topClients" class="border-b border-slate-100 hover:bg-slate-50">
+                      <td class="px-3 py-3">
+                        <p class="font-semibold text-slate-800">{{ client.name }}</p>
+                        <p class="text-xs text-slate-500">{{ client.email }}</p>
+                      </td>
+                      <td class="px-3 py-3 font-semibold text-slate-700">{{ client.manualsGenerated }}</td>
+                      <td class="px-3 py-3">
+                        <span class="rounded-full px-2 py-1 text-xs font-semibold" [ngClass]="client.status === 'Activado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
+                          {{ client.status }}
+                        </span>
+                      </td>
+                      <td class="px-3 py-3">
+                        <button type="button" class="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 transition-all duration-200 hover:bg-blue-50">
+                          Ver
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="topClients.length === 0">
+                      <td colspan="4" class="px-3 py-5 text-center text-sm text-slate-500">Sin clientes para mostrar.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              </article>
+            </section>
+
+            <article class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div *ngFor="let metric of miniMetrics" class="rounded-2xl border p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl" [ngClass]="metric.classes">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-white/90">{{ metric.title }}</span>
+                  <i class="fas" [ngClass]="metric.icon"></i>
+                </div>
+                <p class="mt-3 text-3xl font-bold">{{ metric.value }}</p>
+              </div>
+            </article>
+          </ng-container>
+        </section>
+
+        <section *ngIf="section === 'clientes'" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-slate-900">Clientes</h2>
+            <button type="button" class="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50" (click)="refreshClientes()">
+              Actualizar
+            </button>
+          </div>
+
+          <section class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Total clientes</p>
+              <p class="mt-1 text-2xl font-bold text-blue-900">{{ totalClientes }}</p>
+            </article>
+            <article class="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Activados</p>
+              <p class="mt-1 text-2xl font-bold text-emerald-900">{{ totalActivados }}</p>
+            </article>
+            <article class="rounded-xl border border-amber-100 bg-amber-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">No activados</p>
+              <p class="mt-1 text-2xl font-bold text-amber-900">{{ totalNoActivados }}</p>
+            </article>
+            <article class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-purple-700">Con código activo</p>
+              <p class="mt-1 text-2xl font-bold text-purple-900">{{ totalConCodigoActivo }}</p>
+            </article>
+          </section>
+
+          <section class="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <label class="lg:col-span-5">
+              <input
+                type="text"
+                placeholder="Buscar por nombre o email"
+                [(ngModel)]="clientSearch"
+                (ngModelChange)="onClientFiltersChange()"
+                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </label>
+
+            <select
+              [(ngModel)]="clientFilter"
+              (ngModelChange)="onClientFiltersChange()"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 lg:col-span-3"
+            >
+              <option value="all">Todos</option>
+              <option value="activated">Activados</option>
+              <option value="notActivated">No activados</option>
+              <option value="codeActive">Código activo</option>
+            </select>
+
+            <select
+              [(ngModel)]="clientSort"
+              (ngModelChange)="onClientFiltersChange()"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 lg:col-span-4"
+            >
+              <option value="recent">Más recientes</option>
+              <option value="oldest">Más antiguos</option>
+              <option value="activatedFirst">Activados primero</option>
+            </select>
+          </section>
+
+          <p *ngIf="loadingClientes || loadingCodigos" class="text-sm text-gray-500">Cargando clientes...</p>
+
+          <div *ngIf="!loadingClientes && !loadingCodigos && totalFilteredClientes === 0" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
+            <p class="text-base font-semibold text-slate-700">Sin clientes registrados aún.</p>
+          </div>
+
+          <div class="overflow-x-auto" *ngIf="!loadingClientes && !loadingCodigos && totalFilteredClientes > 0">
+            <table class="w-full table-auto text-left text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                  <th class="px-3 py-3">Cliente</th>
+                  <th class="px-3 py-3">Estado</th>
+                  <th class="px-3 py-3">Código</th>
+                  <th class="px-3 py-3">Registro</th>
+                  <th class="px-3 py-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cliente of paginatedClientes" class="border-b border-gray-100 transition-colors hover:bg-blue-50">
+                  <td class="px-3 py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                        {{ clientInitial(cliente.nombre) }}
+                      </div>
+                      <div>
+                        <p class="font-semibold text-slate-800">{{ cliente.nombre }}</p>
+                        <p class="text-xs text-slate-500">{{ cliente.email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="rounded-full px-2 py-1 text-xs font-semibold" [ngClass]="cliente.isActivated ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
+                      {{ cliente.isActivated ? 'Activado' : 'No activado' }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3">
+                    <div class="flex flex-col gap-1">
+                      <span class="font-mono text-xs font-semibold text-slate-700">{{ codigoDisplayLabel(cliente._id) }}</span>
+                      <span *ngIf="getClientCodeInfo(cliente._id) as codeInfo" class="inline-flex w-fit rounded-full px-2 py-1 text-[11px] font-semibold" [ngClass]="{
+                        'bg-blue-100 text-blue-700': codeInfo.status === 'active',
+                        'bg-emerald-100 text-emerald-700': codeInfo.status === 'used',
+                        'bg-red-100 text-red-700': codeInfo.status === 'revoked'
+                      }">
+                        {{ codeInfo.status }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 text-gray-600">{{ cliente.createdAt | date:'dd MMM y, h:mm a' }}</td>
+                  <td class="px-3 py-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <ng-container *ngIf="!cliente.isActivated && getClientCodeInfo(cliente._id)?.status !== 'active'">
+                        <button type="button" class="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700" (click)="crearCodigo(cliente)">
+                          <i class="fas fa-key"></i>
+                          <span>Generar código</span>
+                        </button>
+                      </ng-container>
+
+                      <ng-container *ngIf="!cliente.isActivated && getClientCodeInfo(cliente._id)?.status === 'active'">
+                        <span class="rounded-full bg-blue-100 px-2 py-1 text-[11px] font-semibold text-blue-700">Código activo</span>
+                        <button type="button" class="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50" (click)="verCodigoCliente(cliente)">
+                          Ver código
+                        </button>
+                        <button type="button" class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50" (click)="revocarCodigo(getClientCodeInfo(cliente._id)!.code)">
+                          Revocar
+                        </button>
+                      </ng-container>
+
+                      <ng-container *ngIf="cliente.isActivated">
+                        <span class="rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-700">Activado</span>
+                        <button type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100" (click)="abrirDetallesCliente(cliente)">
+                          Ver detalles
+                        </button>
+                      </ng-container>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-slate-500">{{ clientRangeLabel }}</p>
+              <div class="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="clientPage === 1"
+                  (click)="previousClientPage()"
+                >
+                  Anterior
+                </button>
+                <span class="text-xs font-semibold text-slate-600">Página {{ clientPage }} de {{ totalClientPages }}</span>
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="clientPage === totalClientPages"
+                  (click)="nextClientPage()"
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section *ngIf="section === 'codigos'" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-slate-900">Codigos de activacion</h2>
+            <button type="button" class="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50" (click)="refreshCodigos()">
+              Actualizar
+            </button>
+          </div>
+
+          <section class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-2xl border border-blue-100 bg-blue-50 p-4 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wide text-blue-700">Total</span>
+                <i class="fas fa-layer-group text-blue-600"></i>
+              </div>
+              <p class="mt-2 text-2xl font-bold text-blue-900">{{ codigosTotals.total }}</p>
+            </article>
+            <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wide text-indigo-700">Activos</span>
+                <i class="fas fa-key text-indigo-600"></i>
+              </div>
+              <p class="mt-2 text-2xl font-bold text-indigo-900">{{ codigosTotals.active }}</p>
+            </article>
+            <article class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Usados</span>
+                <i class="fas fa-check-circle text-emerald-600"></i>
+              </div>
+              <p class="mt-2 text-2xl font-bold text-emerald-900">{{ codigosTotals.used }}</p>
+            </article>
+            <article class="rounded-2xl border border-red-100 bg-red-50 p-4 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wide text-red-700">Revocados</span>
+                <i class="fas fa-ban text-red-600"></i>
+              </div>
+              <p class="mt-2 text-2xl font-bold text-red-900">{{ codigosTotals.revoked }}</p>
+            </article>
+          </section>
+
+          <section class="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <label class="lg:col-span-5">
+              <input
+                type="text"
+                placeholder="Buscar por código o email cliente"
+                [(ngModel)]="codeSearch"
+                (ngModelChange)="onCodeFiltersChange()"
+                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </label>
+
+            <select
+              [(ngModel)]="codeFilter"
+              (ngModelChange)="onCodeFiltersChange()"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 lg:col-span-3"
+            >
+              <option value="all">Todos</option>
+              <option value="active">Active</option>
+              <option value="used">Used</option>
+              <option value="revoked">Revoked</option>
+            </select>
+
+            <select
+              [(ngModel)]="codeDateFilter"
+              (ngModelChange)="onCodeFiltersChange()"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 lg:col-span-4"
+            >
+              <option value="all">Todas las fechas</option>
+              <option value="today">Hoy</option>
+              <option value="7d">Últimos 7 días</option>
+              <option value="30d">Últimos 30 días</option>
+            </select>
+          </section>
+
+          <div *ngIf="loadingCodigos" class="space-y-3">
+            <div *ngFor="let _ of [1,2,3,4]" class="h-14 animate-pulse rounded-xl bg-slate-100"></div>
+          </div>
+
+          <div *ngIf="!loadingCodigos && totalFilteredCodes === 0" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
+            <p class="text-base font-semibold text-slate-700">No se han generado códigos aún.</p>
+          </div>
+
+          <div class="overflow-x-auto" *ngIf="!loadingCodigos && totalFilteredCodes > 0">
+            <table class="w-full table-auto text-left text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                  <th class="px-3 py-3">Código</th>
+                  <th class="px-3 py-3">Cliente</th>
+                  <th class="px-3 py-3">Estado</th>
+                  <th class="px-3 py-3">Expira</th>
+                  <th class="px-3 py-3">Usado en</th>
+                  <th class="px-3 py-3">Creado por</th>
+                  <th class="px-3 py-3">Creado</th>
+                  <th class="px-3 py-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let codigo of paginatedCodes" class="border-b border-gray-100 transition-colors hover:bg-blue-50">
+                  <td class="px-3 py-3 font-mono text-sm font-semibold text-slate-800">{{ codigo.code }}</td>
+                  <td class="px-3 py-3">
+                    <p class="font-semibold text-slate-800">{{ codigo.client?.name || 'Sin cliente' }}</p>
+                    <p class="text-xs text-slate-500">{{ codigo.client?.email || '-' }}</p>
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="rounded-full px-2 py-1 text-xs font-semibold" [ngClass]="{
+                      'bg-blue-100 text-blue-700': codigo.status === 'active',
+                      'bg-emerald-100 text-emerald-700': codigo.status === 'used',
+                      'bg-red-100 text-red-700': codigo.status === 'revoked'
+                    }">
+                      {{ codigo.status }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3">
+                    <ng-container *ngIf="codigo.expiresAt; else noExpiry">
+                      <div class="flex flex-col gap-1">
+                        <span class="text-xs text-slate-600">{{ codigo.expiresAt | date:'dd MMM y, h:mm a' }}</span>
+                        <span *ngIf="isExpired(codigo)" class="w-fit rounded-full bg-red-100 px-2 py-1 text-[11px] font-semibold text-red-700">Expirado</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noExpiry>-</ng-template>
+                  </td>
+                  <td class="px-3 py-3 text-xs text-slate-600">{{ codigo.usedAt ? (codigo.usedAt | date:'dd MMM y, h:mm a') : '-' }}</td>
+                  <td class="px-3 py-3 text-xs text-slate-700">{{ codigo.createdBy?.name || '-' }}</td>
+                  <td class="px-3 py-3 text-xs text-slate-600">{{ codigo.createdAt | date:'dd MMM y, h:mm a' }}</td>
+                  <td class="px-3 py-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100" (click)="copyCodeValue(codigo.code)">
+                        Copiar
+                      </button>
+                      <button type="button" class="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50" (click)="abrirDetalleCodigo(codigo)">
+                        Ver detalles
+                      </button>
+                      <button *ngIf="codigo.status === 'active'" type="button" class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50" (click)="revocarCodigo(codigo.code)">
+                        Revocar
+                      </button>
+                      <button *ngIf="codigo.status !== 'used'" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100" (click)="abrirEliminarCodigo(codigo)">
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-slate-500">{{ codeRangeLabel }}</p>
+              <div class="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="codePage === 1"
+                  (click)="previousCodePage()"
+                >
+                  Anterior
+                </button>
+                <span class="text-xs font-semibold text-slate-600">Página {{ codePage }} de {{ totalCodePages }}</span>
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  [disabled]="codePage === totalCodePages"
+                  (click)="nextCodePage()"
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!--
+        <section *ngIf="section === 'estadisticas'" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <article class="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-500 to-blue-700 p-6 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl">
+            <p class="text-sm text-blue-100">Tasa de activacion</p>
+            <p class="mt-2 text-3xl font-semibold">
+              {{ totalClientes > 0 ? ((totalActivados / totalClientes) * 100 | number:'1.0-0') : 0 }}%
+            </p>
+          </article>
+          <article class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-500 to-indigo-700 p-6 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl md:col-span-2 xl:col-span-3">
+            <p class="text-sm text-indigo-100">Progreso de activaciones</p>
+            <div class="mt-3 h-3 rounded-full bg-white/30">
+              <div class="h-3 rounded-full bg-white" [style.width.%]="totalClientes > 0 ? (totalActivados / totalClientes) * 100 : 0"></div>
+            </div>
+          </article>
+        </section>
+        -->
+
+        <section *ngIf="section === 'estadisticas'" class="space-y-6">
+          <div *ngIf="statsError" class="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span>{{ statsError }}</span>
+              <button type="button" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100" (click)="retryStats()">
+                Reintentar
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngIf="loadingStatsOverview">
+            <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <article *ngFor="let _ of [1,2,3,4,5,6]" class="rounded-2xl border border-white/40 bg-white/80 p-5 shadow-lg backdrop-blur">
+                <div class="h-10 w-10 animate-pulse rounded-full bg-slate-200"></div>
+                <div class="mt-4 h-8 w-24 animate-pulse rounded bg-slate-200"></div>
+                <div class="mt-2 h-4 w-32 animate-pulse rounded bg-slate-100"></div>
+              </article>
+            </section>
+            <section class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-8">
+                <div class="h-5 w-48 animate-pulse rounded bg-slate-200"></div>
+                <div class="mt-6 h-40 animate-pulse rounded-2xl bg-slate-100"></div>
+              </article>
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-4">
+                <div class="h-5 w-40 animate-pulse rounded bg-slate-200"></div>
+                <div class="mt-6 h-40 animate-pulse rounded-2xl bg-slate-100"></div>
+              </article>
+            </section>
+          </ng-container>
+
+          <ng-container *ngIf="!loadingStatsOverview && statsOverview && (statsOverview.kpis.totalClientes > 0 || statsOverview.kpis.totalCodigos > 0); else statsEmptyState">
+            <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <article *ngFor="let kpi of statsKpis" class="rounded-2xl border border-white/40 bg-white/80 p-5 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                <div class="flex items-start justify-between gap-3">
+                  <span class="flex h-11 w-11 items-center justify-center rounded-full border" [ngClass]="kpi.tone">
+                    <i class="fas" [ngClass]="kpi.icon"></i>
+                  </span>
+                </div>
+                <p class="mt-4 text-3xl font-bold text-slate-900">{{ kpi.value }}</p>
+                <p class="mt-1 text-sm text-slate-500">{{ kpi.label }}</p>
+              </article>
+            </section>
+
+            <section class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-8">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Actividad últimos 7 días</h3>
+                    <p class="text-sm text-slate-500">Códigos creados vs usados</p>
+                  </div>
+                </div>
+                <div class="mt-6 flex h-44 items-end gap-3">
+                  <div *ngFor="let item of statsOverview.charts.codigosUltimos7Dias" class="flex min-w-0 flex-1 flex-col items-center gap-2">
+                    <div class="flex h-36 items-end gap-1.5">
+                      <div
+                        class="w-4 rounded-t-md bg-gradient-to-t from-blue-600 to-indigo-500"
+                        [style.height.%]="statsBarHeight(item.created, statsDayMax)"
+                        [attr.title]="'Creados: ' + item.created"
+                      ></div>
+                      <div
+                        class="w-4 rounded-t-md bg-gradient-to-t from-emerald-500 to-green-400"
+                        [style.height.%]="statsBarHeight(item.used, statsDayMax)"
+                        [attr.title]="'Usados: ' + item.used"
+                      ></div>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-500">{{ shortDayLabel(item.date) }}</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-4">
+                <h3 class="text-lg font-semibold text-slate-900">Activaciones últimos 6 meses</h3>
+                <div class="mt-6 space-y-4">
+                  <div *ngFor="let item of statsOverview.charts.activacionesUltimos6Meses">
+                    <div class="mb-1 flex items-center justify-between text-xs font-medium text-slate-500">
+                      <span>{{ statsMonthLabel(item.month) }}</span>
+                      <span>{{ item.activated }}</span>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-slate-200">
+                      <div class="h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-blue-600" [style.width.%]="statsBarHeight(item.activated, statsMonthMax)"></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <section class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-4">
+                <h3 class="text-lg font-semibold text-slate-900">Códigos por estado</h3>
+                <div class="mt-5 flex flex-col items-center gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div class="relative h-36 w-36">
+                    <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90">
+                      <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" stroke-width="12"></circle>
+                      <circle *ngFor="let segment of codigoDonutSegments; let i = index" cx="60" cy="60" r="54" fill="none" [attr.stroke]="['#3b82f6','#10b981','#ef4444'][i]" stroke-width="12" stroke-linecap="round" [attr.stroke-dasharray]="segment.dasharray" [attr.stroke-dashoffset]="segment.dashoffset"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <span class="text-2xl font-bold text-slate-900">{{ codigoDonutCenter }}</span>
+                      <span class="text-xs text-slate-500">usados</span>
+                    </div>
+                  </div>
+                  <div class="space-y-2 text-sm">
+                    <p class="flex items-center justify-between gap-4"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-blue-500"></span>Activos</span><strong>{{ statsOverview.charts.codigosPorEstado.active }}</strong></p>
+                    <p class="flex items-center justify-between gap-4"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Usados</span><strong>{{ statsOverview.charts.codigosPorEstado.used }}</strong></p>
+                    <p class="flex items-center justify-between gap-4"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>Revocados</span><strong>{{ statsOverview.charts.codigosPorEstado.revoked }}</strong></p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl xl:col-span-4">
+                <h3 class="text-lg font-semibold text-slate-900">Clientes por estado</h3>
+                <div class="mt-5 flex flex-col items-center gap-5 lg:flex-row lg:items-center lg:justify-between">
+                  <div class="relative h-36 w-36">
+                    <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90">
+                      <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" stroke-width="12"></circle>
+                      <circle *ngFor="let segment of clienteDonutSegments; let i = index" cx="60" cy="60" r="54" fill="none" [attr.stroke]="['#10b981','#f59e0b'][i]" stroke-width="12" stroke-linecap="round" [attr.stroke-dasharray]="segment.dasharray" [attr.stroke-dashoffset]="segment.dashoffset"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <span class="text-2xl font-bold text-slate-900">{{ clienteDonutCenter }}</span>
+                      <span class="text-xs text-slate-500">activados</span>
+                    </div>
+                  </div>
+                  <div class="space-y-2 text-sm">
+                    <p class="flex items-center justify-between gap-4"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Activados</span><strong>{{ statsOverview.charts.clientesPorEstado.activated }}</strong></p>
+                    <p class="flex items-center justify-between gap-4"><span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>No activados</span><strong>{{ statsOverview.charts.clientesPorEstado.notActivated }}</strong></p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur xl:col-span-4">
+                <h3 class="text-lg font-semibold text-slate-900">Progreso del sistema</h3>
+                <div class="mt-6 space-y-4">
+                  <div *ngFor="let item of systemProgress">
+                    <div class="mb-1 flex items-center justify-between text-sm text-slate-600">
+                      <span>{{ item.label }}</span>
+                      <strong>{{ item.pct }}%</strong>
+                    </div>
+                    <div class="h-3 rounded-full bg-slate-200">
+                      <div class="h-3 rounded-full bg-gradient-to-r" [ngClass]="item.classes" [style.width.%]="item.pct"></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <section class="rounded-2xl border border-white/40 bg-white/80 p-6 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-900">Últimos movimientos</h3>
+                <span class="text-xs font-medium text-slate-500">Resumen del sistema</span>
+              </div>
+
+              <div *ngIf="!statsOverview.lastUpdates.lastClient && !statsOverview.lastUpdates.lastCodeCreated && !statsOverview.lastUpdates.lastCodeUsed" class="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                Aún no hay movimientos registrados.
+              </div>
+
+              <div *ngIf="statsOverview.lastUpdates.lastClient || statsOverview.lastUpdates.lastCodeCreated || statsOverview.lastUpdates.lastCodeUsed" class="overflow-x-auto">
+                <table class="w-full table-auto text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                      <th class="px-3 py-3">Movimiento</th>
+                      <th class="px-3 py-3">Detalle</th>
+                      <th class="px-3 py-3">Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-slate-100">
+                      <td class="px-3 py-3 font-semibold text-slate-800">Último cliente registrado</td>
+                      <td class="px-3 py-3 text-slate-600">
+                        <ng-container *ngIf="statsOverview.lastUpdates.lastClient; else noLastClient">
+                          {{ statsOverview.lastUpdates.lastClient.name }}  {{ statsOverview.lastUpdates.lastClient.email }}
+                        </ng-container>
+                        <ng-template #noLastClient>-</ng-template>
+                      </td>
+                      <td class="px-3 py-3 text-slate-500">{{ statsOverview.lastUpdates.lastClient?.createdAt ? (statsOverview.lastUpdates.lastClient?.createdAt | date:'dd MMM y, h:mm a') : '-' }}</td>
+                    </tr>
+                    <tr class="border-b border-slate-100">
+                      <td class="px-3 py-3 font-semibold text-slate-800">Último código generado</td>
+                      <td class="px-3 py-3 text-slate-600">
+                        <ng-container *ngIf="statsOverview.lastUpdates.lastCodeCreated; else noLastCreatedCode">
+                          <span class="font-mono">{{ statsOverview.lastUpdates.lastCodeCreated.code }}</span>
+                           {{ statsOverview.lastUpdates.lastCodeCreated.clientName || 'Sin cliente' }}
+                        </ng-container>
+                        <ng-template #noLastCreatedCode>-</ng-template>
+                      </td>
+                      <td class="px-3 py-3 text-slate-500">{{ statsOverview.lastUpdates.lastCodeCreated?.createdAt ? (statsOverview.lastUpdates.lastCodeCreated?.createdAt | date:'dd MMM y, h:mm a') : '-' }}</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3 py-3 font-semibold text-slate-800">Último código usado</td>
+                      <td class="px-3 py-3 text-slate-600">
+                        <ng-container *ngIf="statsOverview.lastUpdates.lastCodeUsed; else noLastUsedCode">
+                          <span class="font-mono">{{ statsOverview.lastUpdates.lastCodeUsed.code }}</span>
+                           {{ statsOverview.lastUpdates.lastCodeUsed.clientName || 'Sin cliente' }}
+                        </ng-container>
+                        <ng-template #noLastUsedCode>-</ng-template>
+                      </td>
+                      <td class="px-3 py-3 text-slate-500">{{ statsOverview.lastUpdates.lastCodeUsed?.usedAt ? (statsOverview.lastUpdates.lastCodeUsed?.usedAt | date:'dd MMM y, h:mm a') : '-' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </ng-container>
+
+          <ng-template #statsEmptyState>
+            <section *ngIf="!loadingStatsOverview && !statsError" class="rounded-2xl border border-white/40 bg-white/80 px-6 py-12 text-center shadow-lg backdrop-blur">
+              <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <i class="fas fa-chart-pie text-2xl"></i>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold text-slate-900">Sin datos estadisticos todavia</h3>
+              <p class="mx-auto mt-2 max-w-2xl text-sm text-slate-500">
+                Aun no hay clientes o codigos suficientes para construir el panel de estadisticas.
+                Cuando el sistema registre actividad real, aqui se mostraran las metricas y graficas.
+              </p>
+            </section>
+          </ng-template>
+        </section>
+      </main>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section
+  *ngIf="showCodeModal"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="closeCodeModal()"
+>
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-semibold text-slate-900">Codigo generado</h3>
+    <p class="mt-1 text-sm text-gray-600" *ngIf="selectedCliente">
+      Cliente: {{ selectedCliente.nombre }} ({{ selectedCliente.email }})
+    </p>
+    <div class="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
+      <p class="font-mono text-xl font-semibold tracking-wide text-blue-700">{{ generatedCode }}</p>
+      <p class="mt-1 text-xs text-blue-600">Estado: {{ generatedCodeStatus }}</p>
+    </div>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100" (click)="closeCodeModal()">Cerrar</button>
+      <button type="button" class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700" (click)="copyGeneratedCode()">Copiar</button>
+    </div>
+  </div>
+</section>
+
+<section
+  *ngIf="showClientDetailModal && selectedCliente"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="cerrarDetallesCliente()"
+>
+  <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-900">Detalle del cliente</h3>
+        <p class="mt-1 text-sm text-slate-500">{{ selectedCliente.nombre }} - {{ selectedCliente.email }}</p>
+      </div>
+      <button type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100" (click)="cerrarDetallesCliente()">
+        Cerrar
+      </button>
+    </div>
+
+    <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</p>
+        <p class="mt-1 text-sm font-semibold" [ngClass]="selectedCliente.isActivated ? 'text-emerald-700' : 'text-amber-700'">
+          {{ selectedCliente.isActivated ? 'Activado' : 'No activado' }}
+        </p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Registro</p>
+        <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedCliente.createdAt | date:'dd MMM y, h:mm a' }}</p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Último código</p>
+        <p class="mt-1 font-mono text-sm font-semibold text-slate-700">{{ codigoDisplayLabel(selectedCliente._id) }}</p>
+      </article>
+    </div>
+
+    <div class="mt-5">
+      <h4 class="text-sm font-semibold text-slate-900">Historial de códigos</h4>
+      <div class="mt-3 max-h-56 overflow-y-auto rounded-xl border border-slate-200">
+        <table class="w-full table-auto text-left text-sm">
+          <thead class="sticky top-0 bg-slate-50">
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="px-3 py-2">Código</th>
+              <th class="px-3 py-2">Estado</th>
+              <th class="px-3 py-2">Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let code of getClientCodeHistory(selectedCliente._id)" class="border-b border-slate-100">
+              <td class="px-3 py-2 font-mono text-xs font-semibold text-slate-700">{{ code.code }}</td>
+              <td class="px-3 py-2">
+                <span class="rounded-full px-2 py-1 text-[11px] font-semibold" [ngClass]="{
+                  'bg-blue-100 text-blue-700': code.status === 'active',
+                  'bg-emerald-100 text-emerald-700': code.status === 'used',
+                  'bg-red-100 text-red-700': code.status === 'revoked'
+                }">
+                  {{ code.status }}
+                </span>
+              </td>
+              <td class="px-3 py-2 text-xs text-slate-600">{{ code.createdAt | date:'dd MMM y, h:mm a' }}</td>
+            </tr>
+            <tr *ngIf="getClientCodeHistory(selectedCliente._id).length === 0">
+              <td colspan="3" class="px-3 py-4 text-center text-xs text-slate-500">Sin historial de códigos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section
+  *ngIf="showCodeDetailModal && selectedCodeDetail"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="cerrarDetalleCodigo()"
+>
+  <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-900">Detalle del código</h3>
+        <p class="mt-2 font-mono text-2xl font-bold tracking-wide text-blue-700">{{ selectedCodeDetail.code }}</p>
+      </div>
+      <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100" (click)="cerrarDetalleCodigo()">
+        Cerrar
+      </button>
+    </div>
+
+    <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente asociado</p>
+        <p class="mt-1 text-sm font-semibold text-slate-800">{{ selectedCodeDetail.client?.name || 'Sin cliente' }}</p>
+        <p class="text-xs text-slate-500">{{ selectedCodeDetail.client?.email || '-' }}</p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</p>
+        <span class="mt-2 inline-flex rounded-full px-2 py-1 text-xs font-semibold" [ngClass]="{
+          'bg-blue-100 text-blue-700': selectedCodeDetail.status === 'active',
+          'bg-emerald-100 text-emerald-700': selectedCodeDetail.status === 'used',
+          'bg-red-100 text-red-700': selectedCodeDetail.status === 'revoked'
+        }">
+          {{ selectedCodeDetail.status }}
+        </span>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha creación</p>
+        <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedCodeDetail.createdAt | date:'dd MMM y, h:mm a' }}</p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha uso</p>
+        <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedCodeDetail.usedAt ? (selectedCodeDetail.usedAt | date:'dd MMM y, h:mm a') : '-' }}</p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha expiración</p>
+        <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedCodeDetail.expiresAt ? (selectedCodeDetail.expiresAt | date:'dd MMM y, h:mm a') : '-' }}</p>
+      </article>
+      <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Admin creador</p>
+        <p class="mt-1 text-sm font-semibold text-slate-800">{{ selectedCodeDetail.createdBy?.name || '-' }}</p>
+        <p class="text-xs text-slate-500">{{ selectedCodeDetail.createdBy?.email || '-' }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section
+  *ngIf="showDeleteCodeModal && selectedCodeDetail"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="cerrarEliminarCodigo()"
+>
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-semibold text-slate-900">Eliminar código</h3>
+    <p class="mt-2 text-sm text-slate-600">
+      Vas a eliminar el código <span class="font-mono font-semibold text-slate-800">{{ selectedCodeDetail.code }}</span>.
+      Esta acción no se puede deshacer.
+    </p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" (click)="cerrarEliminarCodigo()">
+        Cancelar
+      </button>
+      <button type="button" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700" (click)="confirmarEliminarCodigo()">
+        Eliminar
+      </button>
+    </div>
+  </div>
+</section>
+
+
+
+
+

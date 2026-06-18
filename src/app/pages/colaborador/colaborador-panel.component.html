@@ -1,6 +1,4 @@
-<div class="relative min-h-screen bg-[radial-gradient(circle_at_top,#dbeafe_0%,#bfdbfe_22%,#eff6ff_55%,#f8fafc_100%)]">
-  <div class="absolute inset-0 bg-[url('/dashboar-fondo.png')] bg-cover bg-center opacity-15"></div>
-  <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.85))]"></div>
+<div class="relative min-h-screen bg-white">
 
   <section *ngIf="bootLoading" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/20 backdrop-blur-sm">
     <div class="flex flex-col items-center gap-3 rounded-[28px] bg-white px-8 py-6 shadow-2xl">
@@ -22,73 +20,77 @@
 
   <div class="relative z-10 flex min-h-screen">
     <aside
-      class="fixed inset-y-0 left-0 z-50 w-[288px] border-r border-white/10 bg-[linear-gradient(180deg,#10214f_0%,#173a93_38%,#10214f_100%)] px-4 py-4 text-white shadow-2xl transition-transform duration-300 lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 w-[288px] rounded-r-[34px] border-r border-y border-slate-200/45 bg-[rgba(232,235,240,0.75)] px-4 py-4 text-slate-900 shadow-[0_10px_24px_rgba(148,163,184,0.10)] transition-transform duration-300 lg:translate-x-0"
       [ngClass]="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
     >
-      <div class="flex h-full flex-col overflow-hidden rounded-[26px] border border-white/10 bg-white/5 px-3 py-3">
-        <div class="rounded-[20px] border border-white/10 bg-white/5 px-3 py-3">
-          <div class="flex items-center gap-3">
-            <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-white/8 p-1.5">
-              <img src="/logoAeroXpert.png" alt="AeroXpert" class="h-full w-full object-contain" />
-            </div>
-            <div class="min-w-0">
-              <p class="text-[11px] uppercase tracking-[0.28em] text-blue-100/80">Workspace</p>
-              <h2 class="truncate text-lg font-semibold leading-none text-white">Colaborador</h2>
-              <p class="mt-1 truncate text-xs text-blue-100/70">{{ user?.nombre }}</p>
-            </div>
+      <div class="flex h-full flex-col overflow-hidden px-2 py-2">
+        <div class="rounded-[24px] bg-[rgba(232,235,240,0.75)] px-4 pb-3 pt-4 text-center">
+          <div class="mx-auto flex max-w-[160px] items-center justify-center">
+            <img src="/logoAeroXpert.png" alt="AeroXpert" class="h-14 w-auto object-contain brightness-[1.35] contrast-[1.05]" />
+          </div>
+          <div class="mt-3">
+            <h2 class="text-[1.15rem] font-semibold leading-none text-slate-900">Colaborador</h2>
+            <p class="mt-2 text-sm text-slate-700">{{ user?.nombre }}</p>
+            <p class="mt-1 text-[10px] uppercase tracking-[0.22em] text-cyan-700">Workspace activo</p>
           </div>
         </div>
 
-        <div class="mt-4 px-2">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-blue-100/70">Navegacion</p>
+        <div class="mt-3 px-3">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.32em] text-slate-400">Navegacion</p>
         </div>
 
         <nav class="collaborator-scroll mt-3 flex flex-1 flex-col overflow-y-auto px-1 pb-2">
           <button
             type="button"
-            class="w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold transition-all duration-200"
-            [ngClass]="section === 'inicio' ? 'bg-white text-[#173a93] shadow-lg' : 'text-blue-50 hover:bg-white/10'"
+            class="client-nav-item w-full text-left transition-all duration-200"
+            [ngClass]="section === 'inicio' ? 'client-nav-item-active' : 'client-nav-item-plain'"
             (click)="goInicio()"
           >
-            <span class="inline-flex items-center gap-3">
-              <i class="fas fa-house w-4 text-center"></i>
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon" [ngClass]="section === 'inicio' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas fa-house"></i>
+              </span>
               <span>Inicio</span>
             </span>
           </button>
 
           <button
             type="button"
-            class="mt-2 w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold transition-all duration-200"
-            [ngClass]="section === 'procesos' || section === 'proceso-detalle' ? 'bg-white text-[#173a93] shadow-lg' : 'text-blue-50 hover:bg-white/10'"
+            class="client-nav-item client-nav-item-pill mt-2 w-full text-left transition-all duration-200"
+            [ngClass]="section === 'procesos' || section === 'proceso-detalle' ? 'client-nav-item-active' : 'client-nav-item-pill'"
             (click)="goProcesos()"
           >
-            <span class="inline-flex items-center gap-3">
-              <i class="fas fa-sitemap w-4 text-center"></i>
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon" [ngClass]="section === 'procesos' || section === 'proceso-detalle' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas fa-sitemap"></i>
+              </span>
               <span>Procesos de certificacion</span>
             </span>
           </button>
 
           <button
             type="button"
-            class="mt-2 w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold transition-all duration-200"
-            [ngClass]="section === 'manuales' ? 'bg-white/15 text-white' : 'text-blue-50 hover:bg-white/10'"
+            class="client-nav-item mt-2 w-full text-left transition-all duration-200"
+            [ngClass]="section === 'manuales' ? 'client-nav-item-active' : 'client-nav-item-plain'"
             (click)="toggleManuales()"
           >
-            <span class="inline-flex w-full items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-3">
-                <i class="fas fa-book w-4 text-center"></i>
-                <span>Manuales</span>
+            <span class="client-nav-item-inner w-full">
+              <span class="client-nav-icon" [ngClass]="section === 'manuales' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas fa-book"></i>
               </span>
-              <i class="fas fa-chevron-down text-xs transition-transform duration-200" [ngClass]="manualesOpen ? 'rotate-180' : ''"></i>
+              <span class="flex flex-1 items-center justify-between gap-2">
+                <span>Manuales</span>
+                <i class="fas fa-chevron-down text-[10px] transition-transform duration-200" [ngClass]="manualesOpen ? 'rotate-180' : ''"></i>
+              </span>
             </span>
           </button>
 
-          <div class="mt-2 overflow-hidden transition-all duration-200" [ngClass]="manualesOpen ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'">
+          <div class="ml-[1.05rem] mt-0.5 overflow-hidden border-l border-slate-200 pl-3 transition-all duration-200" [ngClass]="manualesOpen ? 'max-h-[28rem] opacity-100' : 'max-h-0 opacity-0'">
             <button
               *ngFor="let manual of manuales"
               type="button"
-              class="mt-1.5 w-full rounded-xl px-3 py-2 text-left text-[12px] font-medium leading-snug transition-all duration-200"
-              [ngClass]="section === 'manuales' && selectedManual === manual.key ? 'bg-white text-[#173a93]' : 'text-blue-100/90 hover:bg-white/10 hover:text-white'"
+              class="mt-1 w-full rounded-xl px-2.5 py-1.5 text-left text-[12px] font-medium leading-snug transition-all duration-200"
+              [ngClass]="section === 'manuales' && selectedManual === manual.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'"
               (click)="openManual(manual.key)"
             >
               {{ manual.label }}
@@ -97,35 +99,45 @@
 
           <button
             type="button"
-            class="mt-2 w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold transition-all duration-200"
-            [ngClass]="section === 'usuarios' ? 'bg-white text-[#173a93] shadow-lg' : 'text-blue-50 hover:bg-white/10'"
+            class="client-nav-item mt-2 w-full text-left transition-all duration-200"
+            [ngClass]="section === 'usuarios' ? 'client-nav-item-active' : 'client-nav-item-plain'"
             (click)="goUsuarios()"
           >
-            <span class="inline-flex items-center gap-3">
-              <i class="fas fa-users w-4 text-center"></i>
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon" [ngClass]="section === 'usuarios' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas fa-users"></i>
+              </span>
               <span>Usuarios registrados</span>
             </span>
           </button>
 
           <button
             type="button"
-            class="mt-2 w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold transition-all duration-200"
-            [ngClass]="section === 'configuracion' ? 'bg-white text-[#173a93] shadow-lg' : 'text-blue-50 hover:bg-white/10'"
+            class="client-nav-item mt-2 w-full text-left transition-all duration-200"
+            [ngClass]="section === 'configuracion' ? 'client-nav-item-active' : 'client-nav-item-plain'"
             (click)="goConfiguracion()"
           >
-            <span class="inline-flex items-center gap-3">
-              <i class="fas fa-gear w-4 text-center"></i>
+            <span class="client-nav-item-inner">
+              <span class="client-nav-icon" [ngClass]="section === 'configuracion' ? 'client-nav-icon-active' : 'client-nav-icon-idle'">
+                <i class="fas fa-gear"></i>
+              </span>
               <span>Configuracion</span>
             </span>
           </button>
 
-          <div class="mt-auto rounded-[20px] border border-white/10 bg-white/5 p-3">
+          <div class="mt-auto px-1 pt-6">
+            <div class="mx-3 mb-3 h-px bg-slate-200"></div>
             <button
               type="button"
               (click)="logout()"
-              class="w-full rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-[#173a93] transition-all duration-200 hover:bg-blue-50"
+              class="client-nav-item client-nav-item-plain w-full text-left transition-all duration-200"
             >
-              Cerrar sesion
+              <span class="client-nav-item-inner">
+                <span class="client-nav-icon client-nav-icon-idle">
+                  <i class="fas fa-door-open"></i>
+                </span>
+                <span>Cerrar sesion</span>
+              </span>
             </button>
           </div>
         </nav>
@@ -140,10 +152,10 @@
               <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Desarrollado por</p>
               </div>
-              <img src="/logodesarollo.png" alt="Desarrollado por" class="h-8 w-auto object-contain md:h-9" />
+              <img src="/logoAeroXpert.png" alt="Desarrollado por" class="h-8 w-auto object-contain md:h-9" />
             </div>
-            <div class="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2 text-sm">
-              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#173a93] text-xs font-bold text-white">
+            <div class="flex items-center gap-3 rounded-2xl bg-[#edf3f9] px-3 py-2 text-sm">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#dbe5ef] text-xs font-bold text-slate-700">
                 {{ user?.nombre?.charAt(0) || 'C' }}
               </div>
               <div class="leading-tight">
@@ -160,28 +172,28 @@
             class="rounded-[30px] border border-slate-200 bg-white p-4 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
           >
             <div class="grid grid-cols-1 gap-3 xl:grid-cols-[1.35fr_0.65fr]">
-              <article class="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#0f2a78_0%,#1d4ed8_58%,#60a5fa_100%)] p-5 text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+              <article class="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
                 <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                   <div class="max-w-2xl">
-                    <p class="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-blue-50">
+                    <p class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600">
                       Vista ejecutiva
                     </p>
                     <h2 class="mt-4 text-3xl font-semibold tracking-tight">Centro de control del colaborador</h2>
-                    <p class="mt-3 max-w-xl text-sm text-blue-50/85">
+                    <p class="mt-3 max-w-xl text-sm text-slate-600">
                       Supervisa certificaciones, revisa actividad operativa y mantén el flujo documental del sistema en un solo lugar.
                     </p>
                   </div>
 
                   <div class="grid min-w-[220px] grid-cols-2 gap-3">
-                    <article class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15 hover:shadow-xl">
-                      <p class="text-[11px] uppercase tracking-[0.2em] text-blue-100">Usuarios</p>
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Usuarios</p>
                       <p class="mt-2 text-3xl font-semibold">{{ estadisticas?.totalUsuarios ?? 0 }}</p>
-                      <p class="mt-1 text-xs text-blue-100/75">Base registrada</p>
+                      <p class="mt-1 text-xs text-slate-500">Base registrada</p>
                     </article>
-                    <article class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15 hover:shadow-xl">
-                      <p class="text-[11px] uppercase tracking-[0.2em] text-blue-100">Equipo</p>
+                    <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                      <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Equipo</p>
                       <p class="mt-2 text-3xl font-semibold">{{ estadisticas?.totalColaboradores ?? 0 }}</p>
-                      <p class="mt-1 text-xs text-blue-100/75">Colaboradores</p>
+                      <p class="mt-1 text-xs text-slate-500">Colaboradores</p>
                     </article>
                   </div>
                 </div>
@@ -401,19 +413,19 @@
 
                 <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
                   <article class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Template JSON</p>
-                    <p class="mt-3 text-sm font-semibold text-slate-900">sms.template.json</p>
-                    <p class="mt-2 text-sm text-slate-600">Define capítulos, objetivos, placeholder y longitud esperada.</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Guia del manual</p>
+                    <p class="mt-3 text-sm font-semibold text-slate-900">Estructura controlada</p>
+                    <p class="mt-2 text-sm text-slate-600">Organiza capitulos, objetivos y extension esperada para mantener un SMS consistente.</p>
                   </article>
                   <article class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Salida Word</p>
-                    <p class="mt-3 text-sm font-semibold text-slate-900">Doc2.docx</p>
-                    <p class="mt-2 text-sm text-slate-600">Mantiene el estilo base y reemplaza cada placeholder del documento.</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Documento final</p>
+                    <p class="mt-3 text-sm font-semibold text-slate-900">Manual listo en Word</p>
+                    <p class="mt-2 text-sm text-slate-600">Entrega el manual con el formato base del proyecto, listo para revision y descarga.</p>
                   </article>
                   <article class="rounded-[24px] border border-slate-200 bg-slate-50 p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Persistencia</p>
-                    <p class="mt-3 text-sm font-semibold text-slate-900">Mongo + Cloudflare R2</p>
-                    <p class="mt-2 text-sm text-slate-600">El job queda en Mongo y el .docx final se sube a R2 con descarga firmada.</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Respaldo del proceso</p>
+                    <p class="mt-3 text-sm font-semibold text-slate-900">Seguimiento seguro</p>
+                    <p class="mt-2 text-sm text-slate-600">Conserva el avance, el historial del job y la descarga final para control documental.</p>
                   </article>
                 </div>
 
@@ -446,7 +458,7 @@
                 <p class="mt-2 text-sm text-slate-500">Editor colaborativo para estructurar contenido del manual.</p>
                 <textarea
                   class="mt-4 h-72 w-full rounded-[24px] border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  placeholder="Desarrolla aqui el contenido base del manual..."
+                  placeholder="Desarrolla aquí el contenido base del manual..."
                 ></textarea>
               </ng-template>
             </article>
@@ -464,6 +476,37 @@
                 </div>
 
                 <div class="mt-4 rounded-[24px] border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                  <label class="text-sm font-semibold text-slate-900">Empresa activa para generar el manual</label>
+                  <p class="mt-1 text-sm text-slate-500">Selecciona la empresa para usar sus datos de expediente y DIS como contexto del Manual SMS.</p>
+                  <select
+                    class="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    [(ngModel)]="selectedManualIaClientId"
+                    [disabled]="loadingManualIaCompanies || isManualIaBusy"
+                  >
+                    <option value="">Selecciona una empresa activa</option>
+                    <option *ngFor="let company of manualIaCompanies" [value]="company.clientId">
+                      {{ company.empresa }}{{ company.nit ? (' · NIT ' + company.nit) : '' }}
+                    </option>
+                  </select>
+                  <p *ngIf="loadingManualIaCompanies" class="mt-2 text-xs text-slate-500">Cargando empresas activas...</p>
+                  <p *ngIf="manualIaCompaniesError" class="mt-2 text-xs text-red-600">{{ manualIaCompaniesError }}</p>
+                </div>
+
+                <div class="mt-4 rounded-[24px] border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg" *ngIf="selectedManualIaCompany">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Empresa seleccionada</p>
+                      <h4 class="mt-2 text-base font-semibold text-slate-900">{{ selectedManualIaCompany.empresa }}</h4>
+                      <p class="mt-1 text-sm text-slate-500" *ngIf="selectedManualIaCompany?.nit">NIT: {{ selectedManualIaCompany.nit }}</p>
+                    </div>
+                    <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-blue-700">Contexto real</span>
+                  </div>
+                  <p class="mt-3 text-sm text-slate-600">
+                    El backend tomará automáticamente datos de expediente, tipos de operación y formulario DIS de esta empresa.
+                  </p>
+                </div>
+
+                <div class="mt-4 rounded-[24px] border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
                   <div class="flex items-center justify-between gap-3 text-sm">
                     <span class="text-slate-500">Progreso actual</span>
                     <strong class="text-slate-900">{{ manualIaJob?.progress || 0 }}%</strong>
@@ -474,6 +517,12 @@
                   <p class="mt-3 text-sm text-slate-600">
                     {{ manualIaJob?.currentStep || 'Listo para iniciar la generación del manual SMS.' }}
                   </p>
+                  <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500" *ngIf="manualIaJob">
+                    <span class="rounded-full bg-white px-3 py-1 font-semibold text-slate-700">{{ manualIaProgressLabel }}</span>
+                    <span *ngIf="manualIaJob?.currentChapterTitle" class="rounded-full bg-white px-3 py-1 font-semibold text-blue-700">
+                      {{ manualIaJob.currentChapter || 'CAP' }} · {{ manualIaJob.currentChapterTitle }}
+                    </span>
+                  </div>
                 </div>
 
                 <button
@@ -516,6 +565,19 @@
                     </li>
                     <li *ngIf="!manualIaJob?.result?.filename">Aún no hay documento generado.</li>
                   </ul>
+                </div>
+
+                <div class="mt-5 rounded-[24px] border border-slate-200 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg" *ngIf="manualIaJob?.latestChapterPreview">
+                  <div class="flex items-center justify-between gap-3">
+                    <h4 class="text-sm font-semibold text-slate-900">Último capítulo generado</h4>
+                    <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-blue-700">
+                      {{ manualIaJob?.currentChapter || 'Capítulo' }}
+                    </span>
+                  </div>
+                  <p class="mt-2 text-xs text-slate-500">{{ manualIaJob?.currentChapterTitle }}</p>
+                  <div class="mt-3 max-h-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-sm leading-6 text-slate-700 whitespace-pre-line">
+                    {{ manualIaJob?.latestChapterPreview }}
+                  </div>
                 </div>
               </ng-container>
 
@@ -602,8 +664,9 @@
   </div>
 </div>
 
-<div *ngIf="manualIaModalOpen" class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 px-4 py-6" (click)="closeManualIaModal()">
-  <div class="w-full max-w-3xl rounded-[28px] bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+<div *ngIf="manualIaModalOpen" class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 px-4 py-4" (click)="closeManualIaModal()">
+  <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="border-b border-slate-200 px-6 py-5">
     <div class="flex items-start justify-between gap-4">
       <div>
         <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Manual SMS</p>
@@ -618,8 +681,10 @@
         <i class="fas fa-xmark"></i>
       </button>
     </div>
+    </div>
 
-    <div class="mt-6 rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+    <div class="flex-1 overflow-y-auto px-6 py-5">
+    <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p class="text-sm font-semibold text-slate-900">{{ manualIaJob?.currentStep || 'Preparando la solicitud...' }}</p>
@@ -637,15 +702,77 @@
       <div class="mt-4 h-3 rounded-full bg-slate-200">
         <div class="h-3 rounded-full bg-[linear-gradient(90deg,#173a93,#3b82f6)] transition-all duration-300" [style.width.%]="manualIaJob?.progress || 0"></div>
       </div>
+
+      <div class="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm" *ngIf="manualIaJob?.targetClient">
+        <span class="font-semibold text-slate-900">{{ manualIaJob?.targetClient?.empresa || manualIaJob?.targetClient?.nombre }}</span>
+        <span class="text-slate-500" *ngIf="manualIaJob?.targetClient?.nit"> · NIT {{ manualIaJob?.targetClient?.nit }}</span>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500" *ngIf="manualIaJob">
+        <span class="rounded-full bg-white px-3 py-1 font-semibold text-slate-700">{{ manualIaProgressLabel }}</span>
+        <span *ngIf="manualIaJob?.currentChapterTitle" class="rounded-full bg-white px-3 py-1 font-semibold text-blue-700">
+          {{ manualIaJob.currentChapter || 'CAP' }} · {{ manualIaJob.currentChapterTitle }}
+        </span>
+      </div>
     </div>
 
-    <div class="mt-6 rounded-[24px] border border-slate-200 bg-white/80 p-4 shadow-sm">
+    <div class="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[0.85fr_1.15fr]">
+      <section class="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h4 class="text-sm font-semibold text-slate-900">Capítulos del manual</h4>
+          <span class="text-xs text-slate-500">{{ manualIaJob?.totalChapters || 0 }} capítulos</span>
+        </div>
+
+        <div class="max-h-64 space-y-2 overflow-y-auto pr-1">
+          <article *ngFor="let chapter of manualIaJob?.chapters" class="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ chapter.placeholder || chapter.id }}</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900">{{ chapter.title }}</p>
+                <p class="mt-2 line-clamp-3 text-xs leading-5 text-slate-500" *ngIf="chapter.preview">{{ chapter.preview }}</p>
+              </div>
+              <span
+                class="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                [ngClass]="{
+                  'bg-emerald-50 text-emerald-700': chapter.status === 'done',
+                  'bg-blue-50 text-blue-700': chapter.status === 'running' || chapter.status === 'pending',
+                  'bg-red-50 text-red-700': chapter.status === 'error'
+                }"
+              >
+                {{
+                  chapter.status === 'done'
+                    ? 'Listo'
+                    : chapter.status === 'running'
+                      ? 'En curso'
+                      : chapter.status === 'error'
+                        ? 'Error'
+                        : 'Pendiente'
+                }}
+              </span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h4 class="text-sm font-semibold text-slate-900">Vista previa del documento</h4>
+          <span class="text-xs text-slate-500">Acumulado</span>
+        </div>
+
+        <div class="max-h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700 whitespace-pre-line break-words">
+          {{ manualIaJob?.documentPreview || manualIaJob?.latestChapterPreview || 'La vista previa aparecerá a medida que se completen los capítulos.' }}
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-5 rounded-[24px] border border-slate-200 bg-white/80 p-4 shadow-sm">
       <div class="mb-3 flex items-center justify-between">
         <h4 class="text-sm font-semibold text-slate-900">Log de pasos</h4>
         <span class="text-xs text-slate-500">{{ (manualIaJob?.logs?.length || 0) }} eventos</span>
       </div>
 
-      <div class="max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-3">
+      <div class="max-h-52 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-3">
         <div *ngIf="manualIaError" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {{ manualIaError }}
         </div>
@@ -656,7 +783,7 @@
 
         <div *ngFor="let log of manualIaJob?.logs" class="mb-2 rounded-2xl border border-slate-200 bg-white px-3 py-3 last:mb-0">
           <div class="flex items-start justify-between gap-3">
-            <p class="text-sm text-slate-700">{{ log.message }}</p>
+            <p class="text-sm text-slate-700 break-words">{{ log.message }}</p>
             <span class="whitespace-nowrap text-xs text-slate-400">{{ log.at | date:'shortTime' }}</span>
           </div>
         </div>
@@ -671,7 +798,10 @@
       El manual SMS fue generado correctamente y ya está disponible para descarga en Word.
     </div>
 
-    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    </div>
+
+    <div class="border-t border-slate-200 px-6 py-4">
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
       <button
         type="button"
         (click)="closeManualIaModal()"
@@ -688,5 +818,8 @@
         Descargar Word
       </button>
     </div>
+    </div>
   </div>
 </div>
+
+
